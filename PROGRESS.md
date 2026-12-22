@@ -25,3 +25,7 @@ Encrypted file export, empty-slot restore, passphrase changes, confirmed erasure
 The mobile app trains a small local merchant classifier from 80 labelled examples. ml/report.html documents a 40-name holdout and synthetic weekly estimates. The forecast is a rolling average. Large-spend flags are statistical rules. Neither is a trained forecasting or anomaly detection model. Manual overrides take precedence.
 
 GitHub Actions ran widget tests successfully on Linux after local Windows controls blocked the widget runner. The first successful APK run was 51118308838. The subsequent run 51119259641 includes opt-in Android reminders and CSV import. No physical-device verification or bank integration yet.
+
+## Android preview verified
+
+GitHub Actions run 51119259641 passed the demo API, Dart, widget and Android compilation steps for b02db91. The Kivo-debug artifact matched its GitHub SHA-256 digest. ZIP integrity and the APK manifest, Flutter asset manifest and classes.dex were checked. Extracted APK SHA-256 is e488a91a109b7c1c4f982c666bfd1631007f31006f711c81ce239229b5ce93a5. Physical Android testing is still pending. See NEXT_STEPS.md.
