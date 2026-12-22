@@ -17,7 +17,7 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'groceries');
     await t.pumpAndSettle();
-    expect(find.text('Blinkit'), findsOneWidget);
+    expect(find.textContaining('Groceries ·'), findsOneWidget);
     expect(find.text('Salary'), findsNothing);
     await t.tap(find.text('Insights'));
     await t.pumpAndSettle();
