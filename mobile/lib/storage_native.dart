@@ -4,6 +4,9 @@ class LocalStore {
   static const channel = MethodChannel('dev.kivo/journal');
   Future<String?> getString(String slot) =>
       channel.invokeMethod<String>('load');
-  Future<void> setString(String slot, String value) =>
-      channel.invokeMethod<void>('save', value);
+  Future<void> replace(String slot, String? before, String? next) =>
+      channel.invokeMethod<void>('replace', {'before': before, 'next': next});
+  Future<void> exportFile(String data, String name) =>
+      channel.invokeMethod<void>('export', {'data': data, 'name': name});
+  Future<String?> pickFile() => channel.invokeMethod<String>('import');
 }

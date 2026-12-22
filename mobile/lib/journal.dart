@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'storage_native.dart' if (dart.library.js_interop) 'storage_web.dart';
 
 import 'book.dart';
+import 'backup.dart';
 import 'ledger.dart';
 import 'vault.dart';
+import 'insights.dart';
+import 'review.dart';
 import 'main.dart' show jade, ink, muted, paper, Waves;
 
 class Journal extends StatefulWidget {
@@ -62,7 +65,11 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
-      if (vault != null || busy || pass.text.isNotEmpty) {
+      if (vault != null ||
+          busy ||
+          pass.text.isNotEmpty ||
+          confirm.text.isNotEmpty ||
+          ModalRoute.of(context)?.isCurrent == false) {
         Navigator.of(context)
             .popUntil((route) => route == ModalRoute.of(context));
         lock();
@@ -135,9 +142,8 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
 
   Future<void> persist(Vault key, Book data) async {
     final encrypted = await key.seal(data);
-    if (await store.getString(slot) != saved)
-      throw StateError('Changed in another tab');
-    await store.setString(slot, encrypted);
+    if (encrypted.length > Backup.limit) throw StateError('Journal too large');
+    await store.replace(slot, saved, encrypted);
     saved = encrypted;
   }
 
@@ -185,7 +191,8 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     String value = initial == null
         ? ''
         : '${initial ~/ 100}.${(initial % 100).toString().padLeft(2, "0")}';
-    String name = item?.name ?? '', category = item?.category ?? 'Dining';
+    String name = item?.name ?? '', category = item?.category ?? 'Other';
+    String? suggestion;
     final now = DateTime.now().toUtc().add(const Duration(minutes: 330));
     TimeOfDay time = TimeOfDay.fromDateTime(
       item?.instant.add(const Duration(minutes: 330)) ?? now,
@@ -228,10 +235,28 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                     decoration: const InputDecoration(
                       labelText: 'Merchant or income source',
                     ),
-                    onChanged: (v) => name = v.trim(),
+                    onChanged: (v) => update(() {
+                      name = v.trim();
+                      suggestion = suggest(book, name);
+                    }),
                     validator: (_) => name.isEmpty ? 'Enter a name' : null,
                   ),
+                  if (suggestion != null &&
+                      suggestion != category &&
+                      category != 'Income')
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActionChip(
+                        avatar: const Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 16,
+                        ),
+                        label: Text('Use $suggestion'),
+                        onPressed: () => update(() => category = suggestion!),
+                      ),
+                    ),
                   DropdownButtonFormField<String>(
+                    key: ValueKey(category),
                     initialValue: category,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: [
@@ -249,7 +274,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                           child: Text(c == 'Income' ? '+  Income' : '−  $c'),
                         ),
                     ],
-                    onChanged: (v) => category = v!,
+                    onChanged: (v) => update(() => category = v!),
                   ),
                   TextButton.icon(
                     icon: const Icon(Icons.schedule),
@@ -340,6 +365,107 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     await save(book.changed(entry));
   }
 
+  void alertUser(String msg) {
+    if (mounted)
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> restore() async {
+    if (saved != null || busy) return;
+    pass.clear();
+    confirm.clear();
+    try {
+      final source = await store.pickFile();
+      if (!mounted || source == null || saved != null) return;
+      Backup.validate(source);
+      final epoch = generation;
+      final password = await showDialog<String>(
+        context: context,
+        builder: (_) => const CredentialDialog(action: 'Restore backup'),
+      );
+      if (!mounted || password == null || generation != epoch) return;
+      setState(() {
+        busy = true;
+        error = '';
+      });
+      final recovered = await Backup.read(source, password);
+      if (!mounted || generation != epoch) return;
+      final accept = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: const Text('Restore this journal?'),
+          content: Text(
+            '${recovered.items.length} transactions and ${recovered.budgets.length} daily budgets. Use the backup passphrase to unlock this copy.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(d),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(d, true),
+              child: const Text('Restore'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || accept != true || generation != epoch) return;
+      await store.replace(slot, null, source);
+      saved = source;
+      alertUser('Restored. Unlock with your backup passphrase.');
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => error = 'Restore failed. Check the file, passphrase and available storage. Reload if another tab changed the journal.',
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> manage(String action) async {
+    if (vault == null || busy) return;
+    final epoch = generation;
+    if (action == 'Export encrypted backup') {
+      try {
+        final encrypted = saved!;
+        if (encrypted.length > Backup.limit) throw const FormatException();
+        await store.exportFile(encrypted, 'Kivo-$today.kivo');
+      } catch (_) {
+        alertUser('Could not export the backup.');
+      }
+      return;
+    }
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => CredentialDialog(action: action),
+    );
+    if (!mounted || result == null || generation != epoch) return;
+    setState(() => busy = true);
+    try {
+      final fields = result.split('\u0000');
+      final old = await Vault.derive(fields.first, saved);
+      await old.open(saved!);
+      if (!mounted || generation != epoch) return;
+      if (action == 'Erase local journal') {
+        await store.replace(slot, saved, null);
+        saved = null;
+        if (mounted) lock();
+        alertUser('Local journal erased. Backup files are unchanged.');
+      } else {
+        final replacement = await Vault.derive(fields.last, null);
+        if (!mounted || generation != epoch) return;
+        await persist(replacement, book);
+        if (mounted) lock();
+        alertUser('Passphrase changed. Unlock again and save a new backup.');
+      }
+    } catch (_) {
+      alertUser('No changes saved. Check the current passphrase or reload.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Widget gate() => ListView(
     padding: const EdgeInsets.all(25),
     children: [
@@ -404,6 +530,12 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
               : 'Unlock',
         ),
       ),
+      if (saved == null && !failed)
+        OutlinedButton.icon(
+          onPressed: busy ? null : restore,
+          icon: const Icon(Icons.file_open_outlined),
+          label: const Text('Restore backup'),
+        ),
       TextButton(
         onPressed: () => Navigator.pop(context),
         child: const Text('Back to sample day'),
@@ -519,6 +651,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             minHeight: 6,
             borderRadius: BorderRadius.circular(6),
           ),
+        WeekReview(book: book, date: date, cash: cash, hidden: hidden),
         const SizedBox(height: 22),
         const Text(
           'Transactions',
@@ -579,6 +712,19 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     appBar: AppBar(
       title: const Text('My journal'),
       actions: [
+        if (vault != null && !busy)
+          PopupMenuButton<String>(
+            tooltip: 'Journal settings',
+            onSelected: manage,
+            itemBuilder: (_) => [
+              for (final label in [
+                'Export encrypted backup',
+                'Change passphrase',
+                'Erase local journal',
+              ])
+                PopupMenuItem(value: label, child: Text(label)),
+            ],
+          ),
         if (vault != null)
           IconButton(
             onPressed: lock,
@@ -609,4 +755,91 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             label: const Text('Add entry'),
           ),
   );
+}
+
+class CredentialDialog extends StatefulWidget {
+  final String action;
+  const CredentialDialog({super.key, required this.action});
+  @override
+  State<CredentialDialog> createState() => _CredentialDialogState();
+}
+
+class _CredentialDialogState extends State<CredentialDialog> {
+  final fields = List.generate(3, (_) => TextEditingController());
+  String warning = '';
+  @override
+  void dispose() {
+    for (final field in fields) {
+      field.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final erase = widget.action == 'Erase local journal',
+        rotate = widget.action == 'Change passphrase';
+    final labels = erase
+        ? ['Current passphrase', 'Type ERASE']
+        : rotate
+        ? ['Current passphrase', 'New passphrase', 'Repeat new passphrase']
+        : ['Backup passphrase'];
+    return AlertDialog(
+      title: Text(widget.action),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              erase
+                  ? 'All local entries and budgets will be removed. This cannot be undone. Export first to keep a copy.'
+                  : rotate
+                  ? 'Use 12 or more characters. Older backups still need the old passphrase.'
+                  : 'Enter the passphrase used when the file was created.',
+            ),
+            for (int i = 0; i < labels.length; i++)
+              TextField(
+                controller: fields[i],
+                decoration: InputDecoration(labelText: labels[i]),
+                obscureText: !erase || i == 0,
+                enableSuggestions: false,
+                autocorrect: false,
+              ),
+            if (warning.isNotEmpty)
+              Text(warning, style: const TextStyle(color: Colors.red)),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final current = fields[0].text, next = fields[1].text;
+            if (current.isEmpty ||
+                current.contains('\u0000') ||
+                next.contains('\u0000') ||
+                (erase && next != 'ERASE') ||
+                (rotate &&
+                    (next.trim().length < 12 ||
+                        next != fields[2].text ||
+                        current == next))) {
+              setState(
+                () => warning = erase
+                    ? 'Enter your passphrase and type ERASE.'
+                    : rotate
+                    ? 'Use a different passphrase and repeat it exactly.'
+                    : 'Enter your passphrase.',
+              );
+              return;
+            }
+            Navigator.pop(context, rotate ? '$current\u0000$next' : current);
+          },
+          child: Text(erase ? 'Erase' : 'Continue'),
+        ),
+      ],
+    );
+  }
 }

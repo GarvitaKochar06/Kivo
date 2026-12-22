@@ -1,3 +1,4 @@
+import '../lib/backup.dart';
 import '../lib/book.dart';
 import '../lib/vault.dart';
 
@@ -51,8 +52,8 @@ Future<void> main() async {
   final vault = await Vault.derive('synthetic-only-fixture', null);
   final payload = await vault.seal(b);
   check(!payload.contains('Salary'));
-  final restored = await Vault.derive('synthetic-only-fixture', payload);
-  check((await restored.open(payload)).on('2026-04-01').balance == 9975000);
+  final restored = await Backup.read(payload, 'synthetic-only-fixture');
+  check(restored.on('2026-04-01').balance == 9975000);
   final other = await Vault.derive('wrong-test-password', payload);
   bool refused = false;
   try {
@@ -61,5 +62,24 @@ Future<void> main() async {
     refused = true;
   }
   check(refused);
+  for (final bad in ['{}', 'not a backup', '[]']) {
+    bool rejected = false;
+    try {
+      Backup.validate(bad);
+    } catch (_) {
+      rejected = true;
+    }
+    check(rejected);
+  }
+  bool duplicate = false;
+  try {
+    Backup.checkBook(Book([salary, salary], {}));
+  } catch (_) {
+    duplicate = true;
+  }
+  check(duplicate);
+  final fresh = await other.seal(restored);
+  check((await other.open(fresh)).budgets['2026-04-01'] == 150000);
+  print('Backup validation and re-encryption passed');
   print('Encrypted round trip and incorrect passphrase checks passed');
 }
