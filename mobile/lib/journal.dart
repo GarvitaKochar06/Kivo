@@ -20,7 +20,8 @@ import 'review.dart';
 import 'main.dart' show jade, ink, muted, paper, Waves;
 
 class Journal extends StatefulWidget {
-  const Journal({super.key});
+  final String? initialCsv;
+  const Journal({super.key, this.initialCsv});
   @override
   State<Journal> createState() => _JournalState();
 }
@@ -36,6 +37,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       today = istDay(DateTime.now()),
       error = '';
   final pass = TextEditingController(), confirm = TextEditingController();
+  bool importAttempted = false;
   late Timer ticker;
   int generation = 0;
   String cash(int n) => hidden ? '••••' : inr(n);
@@ -144,6 +146,16 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         );
     } finally {
       if (mounted) setState(() => busy = false);
+      if (mounted &&
+          vault != null &&
+          widget.initialCsv != null &&
+          !importAttempted) {
+        importAttempted = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && vault != null)
+            manage('Import sample CSV', csv: widget.initialCsv);
+        });
+      }
     }
   }
 
@@ -430,13 +442,18 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> manage(String action) async {
+  Future<void> manage(String action, {String? csv}) async {
     if (vault == null || busy) return;
     final epoch = generation;
     if (action == 'Import sample CSV') {
       final added = await showDialog<ImportBatch>(
         context: context,
-        builder: (_) => ImportDialog(book: book, today: today, hidden: hidden),
+        builder: (_) => ImportDialog(
+          book: book,
+          today: today,
+          hidden: hidden,
+          initialCsv: csv,
+        ),
       );
       if (added == null || !mounted || generation != epoch) return;
       final next = added.apply(book);
@@ -545,6 +562,14 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             ),
           ),
         ),
+      if (widget.initialCsv != null && !importAttempted)
+        const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: Text(
+            'CSV selected. Unlock or create your journal to review the entries.',
+            style: TextStyle(color: jade, fontWeight: FontWeight.w600),
+          ),
+        ),
       if (error.isNotEmpty)
         Text(error, style: const TextStyle(color: Colors.red)),
       FilledButton(
@@ -613,8 +638,8 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         ),
         Container(
           decoration: BoxDecoration(
-            color: jade,
-            borderRadius: BorderRadius.circular(24),
+            color: const Color(0xff0b2050),
+            borderRadius: BorderRadius.circular(18),
           ),
           clipBehavior: Clip.antiAlias,
           child: CustomPaint(

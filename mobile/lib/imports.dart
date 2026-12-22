@@ -1,3 +1,4 @@
+import 'statements.dart';
 import 'book.dart';
 import 'ledger.dart';
 import 'insights.dart';
@@ -12,20 +13,10 @@ class ImportBatch {
   final added = <RecordItem>[];
   int duplicates = 0;
   ImportBatch(Book book, String csv, String today) {
-    final rows = csv.trim().replaceAll('\r', '').split('\n');
-    if (rows.length < 2 ||
-        rows.length > 501 ||
-        rows.first.trim().toLowerCase() !=
-            'reference,date,time,merchant,amount') {
-      throw const FormatException(
-        'Use the five sample headers and 1–500 data rows.',
-      );
-    }
+    final rows = readRows(csv);
     final existing = {for (final e in book.items) e.id: e};
-    for (int n = 1; n < rows.length; n++) {
-      final fields = rows[n].split(',').map((s) => s.trim()).toList();
-      if (fields.length != 5)
-        throw FormatException('Expected five columns on line ${n + 1}.');
+    for (int n = 0; n < rows.length; n++) {
+      final fields = rows[n];
       final [ref, day, time, name, raw] = fields;
       final debit = raw.startsWith('-');
       final value = parseMoney(raw.replaceFirst(RegExp(r'^[+-]'), ''));
@@ -40,7 +31,7 @@ class ImportBatch {
           day.compareTo('2000-01-01') < 0 ||
           value == null) {
         throw FormatException(
-          'Check reference, date, time, merchant or amount on line ${n + 1}.',
+          'Check reference, date, time, merchant or amount on line ${n + 2}.',
         );
       }
       final item = RecordItem(
@@ -56,7 +47,7 @@ class ImportBatch {
             previous.timestamp != item.timestamp ||
             previous.amount != item.amount) {
           throw FormatException(
-            'Reference conflict on line ${n + 1}. Nothing imported.',
+            'Reference conflict on line ${n + 2}. Nothing imported.',
           );
         }
         duplicates++;

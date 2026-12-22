@@ -39,10 +39,10 @@ class LocalStore {
     Timer(const Duration(seconds: 30), () => web.URL.revokeObjectURL(url));
   }
 
-  Future<String?> pickFile() async {
+  Future<String?> pickFile({bool csv = false}) async {
     final input = web.HTMLInputElement()
       ..type = 'file'
-      ..accept = '.kivo';
+      ..accept = csv ? '.csv,text/csv' : '.kivo';
     final done = Completer<String?>();
     input.addEventListener(
       'cancel',

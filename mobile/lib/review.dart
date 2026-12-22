@@ -29,7 +29,7 @@ class WeekReview extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        color: const Color(0xffeef3ed),
+        color: const Color(0xffeaf0ff),
         borderRadius: BorderRadius.circular(20),
       ),
       child: ExpansionTile(
@@ -59,10 +59,10 @@ class WeekReview extends StatelessWidget {
                             height: 3 + 69.0 * data.totals[21 + i] / peak,
                             decoration: BoxDecoration(
                               color: data.totals[21 + i] == 0
-                                  ? const Color(0xffc2d1cc)
+                                  ? const Color(0xffccd9f9)
                                   : i == 6
-                                  ? const Color(0xff093e38)
-                                  : const Color(0xff61a18a),
+                                  ? const Color(0xff2257ed)
+                                  : const Color(0xff7c9fff),
                               borderRadius: BorderRadius.circular(5),
                             ),
                           ),

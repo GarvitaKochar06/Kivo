@@ -4,7 +4,7 @@
     <application
         android:label="Kivo" android:allowBackup="false"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/kivo_mark">
         <receiver android:name=".DailyReminder" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

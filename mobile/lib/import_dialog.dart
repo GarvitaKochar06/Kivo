@@ -5,11 +5,13 @@ import 'imports.dart';
 import 'ledger.dart';
 
 class ImportDialog extends StatefulWidget {
+  final String? initialCsv;
   final Book book;
   final String today;
   final bool hidden;
   const ImportDialog({
     super.key,
+    this.initialCsv,
     required this.book,
     required this.today,
     required this.hidden,
@@ -20,6 +22,15 @@ class ImportDialog extends StatefulWidget {
 
 class _ImportDialogState extends State<ImportDialog> {
   final source = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCsv != null) {
+      source.text = widget.initialCsv!;
+      preview();
+    }
+  }
+
   String error = '';
   ImportBatch? batch;
   @override
@@ -54,7 +65,7 @@ class _ImportDialogState extends State<ImportDialog> {
             children: [
               if (current == null) ...[
                 const Text(
-                  'Use sample rows only. Negative amounts are expenses, positive amounts are income. Use IST, unique references and no commas inside values.',
+                  'Sample rows only. Use signed amounts or separate Debit and Credit columns. Missing times use midnight IST. Exclude transfers and refunds.',
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.table_rows_outlined),
@@ -83,7 +94,7 @@ class _ImportDialogState extends State<ImportDialog> {
                   '${current.added.length} new · ${current.duplicates} duplicates skipped',
                 ),
                 const Text(
-                  'Review suggested categories. Tap an entry after import to edit it.',
+                  'Check dates and amounts. Credits count as income. Tap an entry after import to edit its category.',
                 ),
                 for (final row in current.added) ...[
                   const Divider(),

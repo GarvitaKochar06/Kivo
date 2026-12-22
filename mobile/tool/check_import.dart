@@ -1,8 +1,15 @@
+import '../lib/statements.dart';
 import '../lib/imports.dart';
 import '../lib/book.dart';
 
 void main() {
   final empty = Book.empty();
+  final statement = ImportBatch(empty, statementExample, '2026-04-01');
+  if (statement.apply(empty).on('2026-04-01').balance != 9790000)
+    throw StateError('Debit or credit parsing');
+  if (parseLine('"Cafe, One","a""b",').join('|') != 'Cafe, One|a"b|')
+    throw StateError('Quote handling');
+
   const date = '2026-04-01';
   final batch = ImportBatch(empty, exampleCsv, date);
   final book = batch.apply(empty);
