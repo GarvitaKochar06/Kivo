@@ -1,3 +1,5 @@
+import 'receipt.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
@@ -22,7 +24,8 @@ import 'main.dart' show jade, ink, muted, paper, Engraving, reserve;
 
 class Journal extends StatefulWidget {
   final String? initialCsv;
-  const Journal({super.key, this.initialCsv});
+  final ReceiptDraft? receipt;
+  const Journal({super.key, this.receipt, this.initialCsv});
   @override
   State<Journal> createState() => _JournalState();
 }
@@ -149,12 +152,16 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       if (mounted) setState(() => busy = false);
       if (mounted &&
           vault != null &&
-          widget.initialCsv != null &&
+          (widget.initialCsv != null || widget.receipt != null) &&
           !importAttempted) {
         importAttempted = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && vault != null)
+          if (!mounted || vault == null) return;
+          if (widget.receipt != null) {
+            editor(draft: widget.receipt);
+          } else {
             manage('Import sample CSV', csv: widget.initialCsv);
+          }
         });
       }
     }
@@ -205,14 +212,22 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
     return '${d.day} ${const ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.month - 1]} ${d.year}';
   }
 
-  Future<void> editor({RecordItem? item, bool budget = false}) async {
+  Future<void> editor({
+    ReceiptDraft? draft,
+    RecordItem? item,
+    bool budget = false,
+  }) async {
     if (busy) return;
-    final initial = item?.amount.abs() ?? (budget ? book.budgets[date] : null);
+    final initial =
+        draft?.amount ??
+        item?.amount.abs() ??
+        (budget ? book.budgets[date] : null);
     String value = initial == null
         ? ''
         : '${initial ~/ 100}.${(initial % 100).toString().padLeft(2, "0")}';
-    String name = item?.name ?? '', category = item?.category ?? 'Other';
-    String? suggestion;
+    String name = draft?.name ?? item?.name ?? '',
+        category = item?.category ?? 'Other';
+    String? suggestion = draft == null ? null : suggest(book, name);
     final now = DateTime.now().toUtc().add(const Duration(minutes: 330));
     TimeOfDay time = TimeOfDay.fromDateTime(
       item?.instant.add(const Duration(minutes: 330)) ?? now,
@@ -247,7 +262,21 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                     fontSize: 23,
                   ),
                 ),
-                Text(pretty(date), style: const TextStyle(color: muted)),
+                if (draft != null)
+                  const Text(
+                    'Review the receipt details. Check the total and transaction date before saving.',
+                  ),
+                if (draft == null)
+                  Text(pretty(date), style: const TextStyle(color: muted))
+                else
+                  TextButton.icon(
+                    icon: const Icon(Icons.calendar_month),
+                    label: Text(pretty(date)),
+                    onPressed: () async {
+                      await chooseDay();
+                      if (ctx.mounted) update(() {});
+                    },
+                  ),
                 if (!budget) ...[
                   TextFormField(
                     initialValue: name,
@@ -567,11 +596,12 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             ),
           ),
         ),
-      if (widget.initialCsv != null && !importAttempted)
+      if ((widget.initialCsv != null || widget.receipt != null) &&
+          !importAttempted)
         const Padding(
           padding: EdgeInsets.only(bottom: 12),
           child: Text(
-            'CSV selected. Unlock or create your journal to review the entries.',
+            'Unlock or create your journal to review the selected import.',
             style: TextStyle(color: jade, fontWeight: FontWeight.w600),
           ),
         ),

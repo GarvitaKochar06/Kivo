@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:kivo/receipt.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kivo/month.dart';
 import 'package:kivo/book.dart';
@@ -15,6 +17,15 @@ RecordItem item(String day, String name, int n, String type) => RecordItem(
   istInstant(day, 10, 0).millisecondsSinceEpoch,
 );
 void main() {
+  test('review receipt totals', () {
+    final r = ReceiptDraft.parse(
+      'Cafe Day\nSubtotal 500\nGrand Total INR 1,200.50\nTotal 300',
+    );
+    expect(r.amount, 120050);
+    expect(r.name, 'Cafe Day');
+    expect(ReceiptDraft.parse('Tax 150\nSubtotal 450').amount, isNull);
+  });
+
   final book = Book([
     item('2026-03-10', 'Music', -19900, 'Bills'),
     item('2026-04-01', 'Salary', 1000000, 'Income'),
@@ -65,6 +76,7 @@ void main() {
     await t.tap(find.text('Edit savings target'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextFormField), '1000');
+    await t.pumpAndSettle();
     await t.ensureVisible(find.text('Save target'));
     await t.tap(find.text('Save target'));
     await t.pumpAndSettle();

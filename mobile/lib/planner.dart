@@ -136,7 +136,9 @@ class _PlannerState extends State<Planner> {
                     ? null
                     : () {
                         setState(() => editing = false);
-                        widget.onChange(widget.book.target(m.key, goal));
+                        final current = parseMoney(target);
+                        if (current != null)
+                          widget.onChange(widget.book.target(m.key, current));
                       },
                 child: const Text('Save target'),
               ),

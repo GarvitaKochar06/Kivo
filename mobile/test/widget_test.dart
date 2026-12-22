@@ -19,7 +19,7 @@ void main() {
     expect(find.text('650.00'), findsOneWidget);
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
-    expect(find.textContaining('98,450'), findsOneWidget);
+    expect(find.textContaining('98,450'), findsNWidgets(2));
   });
   testWidgets('desktop overview and navigation', (t) async {
     t.view.physicalSize = const Size(1280, 860);

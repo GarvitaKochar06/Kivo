@@ -1,6 +1,9 @@
 package dev.kivo.kivo
 
 import android.app.Activity
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -59,7 +62,7 @@ class MainActivity : FlutterActivity() {
                         }
                         else result.error("WRITE", "Local save failed", null)
                     }
-                    "export", "import" -> {
+                    "export", "import", "receipt" -> {
                         if (pending != null) {
                             result.error("BUSY", "File chooser active", null)
                             return@setMethodCallHandler
@@ -67,11 +70,11 @@ class MainActivity : FlutterActivity() {
                         val write = call.method == "export"
                         val intent = Intent(if (write) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT)
                         intent.addCategory(Intent.CATEGORY_OPENABLE)
-                        intent.type = if (write) "application/octet-stream" else "*/*"
+                        intent.type = if (write) "application/octet-stream" else if (call.method == "receipt") "image/*" else "*/*"
                         if (write) intent.putExtra(Intent.EXTRA_TITLE, call.argument<String>("name"))
                         payload = if (write) call.argument<String>("data") else null
                         pending = result
-                        try { startActivityForResult(intent, if (write) 8031 else 8032) }
+                        try { startActivityForResult(intent, if (write) 8031 else if (call.method == "receipt") 8033 else 8032) }
                         catch (_: Exception) {
                             pending = null
                             payload = null
@@ -84,7 +87,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode != 8031 && requestCode != 8032) {
+        if (requestCode != 8031 && requestCode != 8032 && requestCode != 8033) {
             super.onActivityResult(requestCode, resultCode, data)
             return
         }
@@ -99,7 +102,16 @@ class MainActivity : FlutterActivity() {
         }
         Thread {
             try {
-                if (requestCode == 8031) {
+                if (requestCode == 8033) {
+                    require(uri.scheme == "content")
+                    val image = InputImage.fromFilePath(applicationContext, uri)
+                    val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                    client.process(image).addOnCompleteListener { task ->
+                        client.close()
+                        if (task.isSuccessful) reply.success(task.result.text.take(5000))
+                        else reply.error("READ", "Unable to read receipt", null)
+                    }
+                } else if (requestCode == 8031) {
                     checkNotNull(contentResolver.openOutputStream(uri, "wt")).use {
                         it.write(checkNotNull(bytes).toByteArray())
                     }

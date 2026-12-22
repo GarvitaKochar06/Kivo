@@ -1,3 +1,5 @@
+import 'receipt.dart';
+
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
@@ -1081,6 +1083,20 @@ class _HomeState extends State<Home> {
                           const Text(
                             'Demo entries reset on reload. Use My journal to save records.',
                             style: TextStyle(fontSize: 12, color: muted),
+                          ),
+                          TextButton.icon(
+                            onPressed: () async {
+                              final draft = await readReceipt(context);
+                              if (context.mounted && draft != null)
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => Journal(receipt: draft),
+                                  ),
+                                );
+                            },
+                            icon: const Icon(Icons.receipt_long_outlined),
+                            label: const Text('Add receipt'),
                           ),
                           TextButton.icon(
                             onPressed: () => importStatement(context),
