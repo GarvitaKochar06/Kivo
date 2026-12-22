@@ -374,15 +374,14 @@ class _HomeState extends State<Home> {
                       color: ink,
                     ),
                   ),
-                  const Spacer(),
-                  TextButton.icon(
+                  Expanded(child:Align(alignment:Alignment.centerRight,child:TextButton.icon(
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const Journal()),
                     ),
                     icon: const Icon(Icons.lock_outline, size: 16),
-                    label: const Text('Open my journal'),
-                  ),
+                    label: const FittedBox(fit:BoxFit.scaleDown,child:Text('Open my journal')),
+                  ))),
                 ],
               ),
               const SizedBox(height: 16),
