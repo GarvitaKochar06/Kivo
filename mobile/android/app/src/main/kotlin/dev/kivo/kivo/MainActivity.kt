@@ -7,6 +7,28 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var reminderReply: MethodChannel.Result? = null
+    private var requestedTimes = emptyList<Int>()
+
+    private fun setTimes(times: List<Int>, reply: MethodChannel.Result) {
+        try {
+            DailyReminder.configure(this, times)
+            reply.success(true)
+        } catch (_: Exception) {
+            reply.error("ALARM", "Could not update reminders", null)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 601) return
+        val reply = reminderReply ?: return
+        reminderReply = null
+        if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            setTimes(requestedTimes, reply)
+        } else reply.success(false)
+    }
+
     private var pending: MethodChannel.Result? = null
     private var payload: String? = null
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -15,12 +37,26 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.kivo/journal")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "times" -> result.success(DailyReminder.load(this))
+                    "schedule" -> {
+                        val times = call.argument<List<Int>>("times") ?: emptyList()
+                        if (reminderReply != null) result.error("BUSY", "Already requesting permission", null)
+                        else if (times.isNotEmpty() && android.os.Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            reminderReply = result
+                            requestedTimes = times
+                            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),601)
+                        } else setTimes(times, result)
+                    }
                     "load" -> result.success(prefs.getString("sealed", null))
                     "replace" -> {
                         val before = call.argument<String>("before")
                         val next = call.argument<String>("next")
                         if (prefs.getString("sealed", null) == before &&
-                            prefs.edit().putString("sealed", next).commit()) result.success(null)
+                            prefs.edit().putString("sealed", next).commit()) {
+                            if (next == null) DailyReminder.configure(this, emptyList())
+                            result.success(null)
+                        }
                         else result.error("WRITE", "Local save failed", null)
                     }
                     "export", "import" -> {

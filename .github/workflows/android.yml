@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: android-preview-${{ github.ref }}
+  group: android-preview-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   preview:
@@ -41,6 +41,7 @@ jobs:
           dart tool/check.dart
           dart tool/check_book.dart
           dart tool/check_insights.dart
+          dart tool/check_import.dart
       - name: Widget tests
         working-directory: mobile
         run: flutter test
@@ -53,3 +54,4 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+

@@ -1,10 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+
+import 'checkins.dart';
+
 import 'package:flutter/material.dart';
 
 import 'storage_native.dart' if (dart.library.js_interop) 'storage_web.dart';
 
 import 'book.dart';
+import 'imports.dart';
+import 'import_dialog.dart';
 import 'backup.dart';
 import 'ledger.dart';
 import 'vault.dart';
@@ -426,6 +433,26 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
   Future<void> manage(String action) async {
     if (vault == null || busy) return;
     final epoch = generation;
+    if (action == 'Import sample CSV') {
+      final added = await showDialog<ImportBatch>(
+        context: context,
+        builder: (_) => ImportDialog(book: book, today: today, hidden: hidden),
+      );
+      if (added == null || !mounted || generation != epoch) return;
+      final next = added.apply(book);
+      await save(next);
+      if (mounted && generation == epoch && identical(next, book))
+        setState(() => date = added.added.last.day);
+      return;
+    }
+    if (action == 'Daily reminders') {
+      try {
+        await reminderSettings(context);
+      } catch (_) {
+        alertUser('Could not update reminders.');
+      }
+      return;
+    }
     if (action == 'Export encrypted backup') {
       try {
         final encrypted = saved!;
@@ -651,6 +678,38 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             minHeight: 6,
             borderRadius: BorderRadius.circular(6),
           ),
+        if (date == today)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Daily briefing'),
+            children: [
+              ListTile(
+                title: const Text('Opening balance'),
+                trailing: Text(cash(snap.opening)),
+              ),
+              ListTile(
+                title: const Text('Income recorded'),
+                trailing: Text(cash(snap.income)),
+              ),
+              ListTile(
+                title: const Text('Expenses'),
+                trailing: Text(cash(snap.spent)),
+              ),
+              if (snap.categories.isNotEmpty)
+                ListTile(
+                  title: const Text('Top category'),
+                  trailing: Text(
+                    snap.categories.entries
+                        .reduce((a, b) => a.value >= b.value ? a : b)
+                        .key,
+                  ),
+                ),
+              ListTile(
+                title: const Text('Current balance'),
+                trailing: Text(cash(snap.balance)),
+              ),
+            ],
+          ),
         WeekReview(book: book, date: date, cash: cash, hidden: hidden),
         const SizedBox(height: 22),
         const Text(
@@ -718,6 +777,9 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             onSelected: manage,
             itemBuilder: (_) => [
               for (final label in [
+                'Import sample CSV',
+                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                  'Daily reminders',
                 'Export encrypted backup',
                 'Change passphrase',
                 'Erase local journal',
