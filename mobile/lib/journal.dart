@@ -17,7 +17,7 @@ import 'ledger.dart';
 import 'vault.dart';
 import 'insights.dart';
 import 'review.dart';
-import 'main.dart' show jade, ink, muted, paper;
+import 'main.dart' show jade, ink, muted, paper, Engraving, reserve;
 
 class Journal extends StatefulWidget {
   final String? initialCsv;
@@ -638,11 +638,12 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         ),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xff123338),
+            gradient: reserve,
             borderRadius: BorderRadius.circular(18),
           ),
           clipBehavior: Clip.antiAlias,
           child: CustomPaint(
+            painter: const Engraving(),
             child: Padding(
               padding: const EdgeInsets.all(22),
               child: DefaultTextStyle(
