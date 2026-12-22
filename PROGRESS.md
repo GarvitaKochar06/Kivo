@@ -17,3 +17,11 @@ The Flutter JS build passed. A separate test origin verified creation, a ₹125.
 ## Repository
 
 The public source repository is https://github.com/GarvitaKochar06/Kivo. Browser journal entries and passphrases are outside git. No hosted app or published APK is included.
+
+## Recovery and analysis
+
+Encrypted file export, empty-slot restore, passphrase changes, confirmed erasure, concurrent write checks, CSV preview, weekly totals, repeated merchants and a daily briefing are implemented. An isolated browser exported the synthetic coffee transaction. Dart recovered the downloaded file and matched the amount, merchant and category. Full browser file-picker restore was not verified because browser access became unavailable. No main journal or bank records were used.
+
+The mobile app trains a small local merchant classifier from 80 labelled examples. ml/report.html documents a 40-name holdout and synthetic weekly estimates. The forecast is a rolling average. Large-spend flags are statistical rules. Neither is a trained forecasting or anomaly detection model. Manual overrides take precedence.
+
+GitHub Actions ran widget tests successfully on Linux after local Windows controls blocked the widget runner. The first successful APK run was 51118308838. The subsequent run 51119259641 includes opt-in Android reminders and CSV import. No physical-device verification or bank integration yet.

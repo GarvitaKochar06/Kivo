@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kivo • Model evaluation</title>
+<style>
+body{background:#faf9f3;color:#103933;font:15px/1.55 system-ui;margin:0}main{max-width:980px;margin:auto;padding:4vw}header,.group{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid;padding-bottom:14px}b{font-size:25px;letter-spacing:-1px}h1{font:normal clamp(36px,6vw,64px) Georgia;margin:36px 0 4px}h2{margin-top:36px;letter-spacing:-.6px}p{color:#506861;max-width:74ch}.metrics{background:#0b403a;color:#fff;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:20px;padding:24px;border-radius:16px}strong{display:block;font:34px Georgia;color:#d4f6cf}select{padding:10px;background:white;border:1px solid #aaa;border-radius:8px;font:inherit;color:inherit}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:10px;border-bottom:1px solid #d9dfd8}th:first-child,td:first-child{text-align:left}td.hit{background:#d7edda}td.miss{background:#ffe0c7}summary{cursor:pointer;margin:17px 0}svg{background:#edf1e8;border-radius:12px;width:100%}footer{margin-top:32px;border-top:1px solid;padding-top:18px}
+</style>
+<main><header><b>kivo</b> Developer report · Synthetic data</header>
+<h1>Spending intelligence</h1>
+<p>Local evaluation of the same Dart code used in My journal. No user entries or bank records are included.</p>
+<div class="group"><h2>Merchant categories</h2><select aria-label="Suggestion threshold" id="strategy"><option value="2">App threshold</option><option value="3">Relaxed threshold</option></select></div>
+<div id="scores" class="metrics"></div>
+<p id="desc"></p>
+<div class="scroll"><table id="matrix"></table></div>
+<details><summary>Inspect all merchant predictions</summary><table id="cases"></table></details>
+<h2>Weekly spending estimate</h2>
+<div id="forecast" class="metrics"></div>
+<p>Rolling four-week mean against a previous-week baseline. Twelve simulated histories of 168 days each. Each forecast is made before the following week, with no future data. Missing days count as zero. The graph shows the first 20 eligible windows in rupees.</p>
+<svg viewBox="0 0 660 205" id="plot" role="img" aria-label="Observed and estimated spending"></svg>
+<p>Dark green · observed &nbsp; / &nbsp; Orange · estimate</p>
+<h2>Unusual amounts</h2><div id="flags" class="metrics"></div>
+<p id="counts"></p>
+<p>The rule uses earlier amounts in the same category. Injected spikes are 2–6× synthetic purchases. Some overlap with ordinary spending. This measures sensitivity to simulated spikes, not fraud detection.</p>
+<footer>One small hand-labelled merchant split and a single synthetic spending generator. These scores cannot establish performance on bank statements.</footer></main>
+<script>
+const data=/*RESULT*/;
+const el=id=>document.getElementById(id), pct=v=>(100*v).toFixed(1)+'%', metrics=(id,values)=>el(id).innerHTML=values.map(([n,k])=>'<div><strong>'+n+'</strong>'+k+'</div>').join('');
+function repaint(){
+ const i=Number(el('strategy').value),rows=data.rows,L=data.labels,shown=rows.filter(r=>r[i]!='Review'),right=shown.filter(r=>r[1]==r[i]).length;
+ let f1=0;
+ const cols=L.concat('Review');
+ el('matrix').innerHTML='<tr><th>Actual ↓ / Predicted →</th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+L.map(c=>{
+ const sample=rows.filter(r=>r[1]==c);
+ const tp=sample.filter(r=>r[i]==c).length;
+ f1+=2*tp/(sample.length+rows.filter(r=>r[i]==c).length);
+ return '<tr><th>'+c+'</th>'+cols.map(x=>{const n=sample.filter(r=>r[i]==x).length;return '<td class="'+(c==x?'hit':n&&x!='Review'?'miss':'')+'">'+n+'</td>'}).join('')+'</tr>'}).join('');
+ metrics('scores',[[right+'/'+shown.length,'Correct suggestions'],[pct(shown.length/rows.length),'Coverage'],[(f1/L.length).toFixed(3),'Macro F1'],[rows.length-shown.length,'Needs review']]);
+ el('desc').textContent=data.train+' training names · '+rows.length+' held-out names. Review counts as a missed prediction for macro F1. Manual overrides are excluded.';
+ el('cases').innerHTML='<tr><th>Name</th><th>Actual</th><th>Prediction</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[i]+'</td></tr>').join('');
+}
+el('strategy').onchange=repaint;repaint();
+const w=data.weeks,mae=i=>'₹'+(w.reduce((s,r)=>s+Math.abs(r[0]-r[i]),0)/w.length/100).toFixed(2);
+metrics('forecast',[[w.length,'Test weeks'],[mae(1),'Four-week MAE'],[mae(2),'Previous-week MAE']]);
+const a=w.slice(0,20),max=Math.max(...a.flat());
+el('plot').innerHTML=[0,1].map(i=>'<polyline stroke="'+['#0b403a','#b86427'][i]+'" fill="none" stroke-width="3" points="'+a.map((r,j)=>(48+31*j)+','+(180-r[i]/max*150)).join(' ')+'"/>').join('')+'<text y="19" x="8">₹'+Math.ceil(max/100)+'</text><text y="184" x="8">₹0</text>';
+const [tp,fp,fn,tn]=data.counts;metrics('flags',[[pct(tp/(tp+fp)),'Precision'],[pct(tp/(tp+fn)),'Recall'],[pct(fp/(fp+tn)),'False positive rate']]);el('counts').textContent=tp+' detected · '+fn+' missed · '+fp+' false alarms · '+tn+' correctly unflagged · seed '+data.seed;
+</script></html>
