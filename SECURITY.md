@@ -14,3 +14,7 @@ Restore accepts a version 1 Kivo file up to 5 MiB, authenticates and parses it, 
 Erasure requires an unlocked journal, the current passphrase and the word ERASE. It removes the local copy only. Scheduled reminders on Android store times separately from the encrypted journal. Reminders are disabled by default. No notification access, SMS or banking permissions are requested.
 
 CSV import accepts only the sample format. Never paste private bank statements. The review screen displays row details. Reference matching does not reconcile manually entered duplicates or payments with different references.
+
+## Banking preview
+
+Use synthetic statements only. Never commit financial exports. Provider onboarding and separate user consent are required before live access.

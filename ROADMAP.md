@@ -1,6 +1,6 @@
 # Roadmap
 
-1. Selected Jade Reserve. Confirm name and wordmark.
+1. Current design uses navy and blue. Confirm the final product name.
 2. Test Flutter on Android. Add onboarding, local encrypted history, editing and scheduled private summaries.
 3. FastAPI with authentication, per-user PostgreSQL, migrations, idempotent sync and consent. CSV import and optional approved on-device notification processing.
 4. Train transaction classification, spending forecast and anomaly models with licensed or synthetic data. Compare against baselines with merchant and time holdouts. Record seeds, dataset provenance, macro F1, MAE and detection precision where labels exist. Provide a separate evaluation dashboard.

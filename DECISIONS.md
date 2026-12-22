@@ -12,3 +12,7 @@
 - Category suggestions can abstain. Keep the app threshold conservative and require explicit selection during manual entry. CSV rows are reviewed as a batch.
 - Daily check-ins contain no amounts. Android delivery is approximate. The Flutter journal shows the figures after unlock.
 - GitHub Actions is approved for free public-runner tests and debug APK generation. User approval is still required for external deployment, real data and paid services.
+
+## Banking preview
+
+Keep demo sync independent of journal imports. Source balances are informational and excluded from ledger calculations.

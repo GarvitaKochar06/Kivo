@@ -1,4 +1,4 @@
-# Kivo · Jade Reserve
+# Kivo | Banking preview
 
 A Flutter prototype for tracking a day of expenses in Indian rupees. Run the sample timeline or unlock a separate, locally encrypted journal.
 
@@ -8,7 +8,11 @@ A Flutter prototype for tracking a day of expenses in Indian rupees. Run the sam
 
 Open [the HTML demo](design/demo.html) locally in a browser or run the Flutter build. Follow Morning → Coffee → Blinkit → Evening. Starting from a ₹1,00,000 salary, the three purchases leave ₹97,900. Change the daily limit or add a test purchase. This walkthrough resets on reload.
 
-<img src="design/evening.jpg" width="300" alt="Kivo sample day showing a ₹97,900 balance and spending recap">
+## Banking in Flutter
+
+Open Banking and allow the demo account for this session. Sync one purchase at a time, then disconnect to clear the simulated feed. No real account is linked.
+
+Choose Try a sample statement or select the [CSV fixture](design/sample-statement.csv). Create or unlock a local test journal, review the entries and confirm import. In an empty journal the four entries net INR 97,900. Kivo calculates the total from entries and ignores the Balance column. Check for transfers and manually entered duplicates before confirming. Use synthetic data only.
 
 ## Use My journal in Flutter
 

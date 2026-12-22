@@ -37,6 +37,6 @@ From the repository root run:
     dart mobile/tool/check_insights.dart
     dart ml/evaluate.dart
 
-Open ml/report.html in a browser. The generated file has no server dependency. For CSV testing the required header is reference,date,time,merchant,amount. Use unique references, YYYY-MM-DD, 24-hour HH:mm in IST and signed INR amounts without grouping commas. Load example supplies four rows. The app supports up to 500 rows per paste. Embedded commas, quoted values and arbitrary bank layouts are unsupported.
+Open ml/report.html in a browser. For Flutter imports use a UTF-8 CSV of up to 500 transactions. See design/sample-statement.csv for debit and credit columns. Alternatively use reference,date,time,merchant,amount with signed INR amounts (positive income). Provide unique references. Use YYYY-MM-DD or DD/MM/YYYY and 24-hour HH:mm IST. Missing times default to midnight. Quote values containing commas. PDF and spreadsheet files are unsupported.
 
 The optional preview.py launches an existing Flutter build on 127.0.0.1 port 3106. The standalone Kivo-web.zip contains preview.py and the compiled web directory. Extract the zip before running python preview.py. It contains no journal data.
