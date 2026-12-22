@@ -507,40 +507,44 @@ class _HomeState extends State<Home> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (wide)
-              Container(
+              SizedBox(
                 width: 210,
-                color: Colors.white,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 32,
-                  ),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 14, bottom: 40),
-                      child: brand(),
+                child: Material(
+                  color: Colors.white,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 32,
                     ),
-                    for (int i = 0; i < 4; i++)
+                    children: [
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          selected: i == tab,
-                          selectedTileColor: const Color(0xffefebff),
-                          leading: Icon(icons[i]),
-                          title: Text(
-                            titles[i],
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          onTap: () => setState(() => tab = i),
-                        ),
+                        padding: const EdgeInsets.only(left: 14, bottom: 40),
+                        child: brand(),
                       ),
-                    const SizedBox(height: 24),
-                    const Divider(),
-                    journal(),
-                  ],
+                      for (int i = 0; i < 4; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            selected: i == tab,
+                            selectedTileColor: const Color(0xffefebff),
+                            leading: Icon(icons[i]),
+                            title: Text(
+                              titles[i],
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            onTap: () => setState(() => tab = i),
+                          ),
+                        ),
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      journal(),
+                    ],
+                  ),
                 ),
               ),
             Expanded(
