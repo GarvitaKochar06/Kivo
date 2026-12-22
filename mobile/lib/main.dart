@@ -3,6 +3,8 @@ import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 import 'ledger.dart';
+import 'book.dart';
+import 'planner.dart';
 import 'banking.dart';
 import 'journal.dart';
 
@@ -170,7 +172,35 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   final bank = DemoBank();
+  Map<String, int> demoGoals = {};
   Day day = Day();
+  Widget plan() {
+    final date = istDay(DateTime.now());
+    final items = day.entries;
+    final book = Book(
+      [
+        for (int i = 0; i < items.length; i++)
+          RecordItem(
+            'demo$i',
+            items[i].merchant,
+            items[i].category,
+            items[i].paise,
+            istInstant(date, 0, 0).millisecondsSinceEpoch + i,
+          ),
+      ],
+      {date: day.budget},
+      demoGoals,
+    );
+    return Planner(
+      demo: true,
+      book: book,
+      date: date,
+      onChange: (next) async {
+        setState(() => demoGoals = next.goals);
+      },
+    );
+  }
+
   bool hidden = false;
   int tab = 0;
   String amount(int n) => hidden ? '••••' : inr(n);
@@ -940,7 +970,12 @@ class _HomeState extends State<Home> {
                             child: Text(titles[i]),
                           ),
                       ],
-                      Expanded(child: Align(alignment: Alignment.centerRight, child: journal())),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: journal(),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1037,6 +1072,7 @@ class _HomeState extends State<Home> {
                           forecast(),
                         ],
                       ],
+                      if (!hidden && (tab == 0 || tab == 2)) plan(),
                       const SizedBox(height: 16),
                       Wrap(
                         alignment: WrapAlignment.spaceBetween,

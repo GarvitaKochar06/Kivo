@@ -29,6 +29,7 @@ class Backup {
     final ids = <String>{};
     const choices = {
       'Income',
+      'Refund',
       'Dining',
       'Groceries',
       'Shopping',
@@ -44,9 +45,16 @@ class Backup {
           !choices.contains(e.category) ||
           e.amount == 0 ||
           e.amount.abs() > 9999999999 ||
-          (e.amount > 0) != (e.category == 'Income') ||
+          (e.amount > 0) !=
+              (e.category == 'Income' || e.category == 'Refund') ||
           e.day.compareTo('2000-01-01') < 0 ||
           e.day.length != 10)
+        throw const FormatException();
+    }
+    for (final e in book.goals.entries) {
+      if (!RegExp(r'^[0-9]{4}-(0[1-9]|1[0-2])$').hasMatch(e.key) ||
+          e.value <= 0 ||
+          e.value > 9999999999)
         throw const FormatException();
     }
     for (final e in book.budgets.entries) {

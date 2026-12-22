@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'storage_native.dart' if (dart.library.js_interop) 'storage_web.dart';
 
 import 'book.dart';
+import 'planner.dart';
 import 'imports.dart';
 import 'import_dialog.dart';
 import 'backup.dart';
@@ -262,7 +263,8 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                   ),
                   if (suggestion != null &&
                       suggestion != category &&
-                      category != 'Income')
+                      category != 'Income' &&
+                      category != 'Refund')
                     Align(
                       alignment: Alignment.centerLeft,
                       child: ActionChip(
@@ -281,6 +283,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                     items: [
                       for (final c in [
                         'Income',
+                        'Refund',
                         'Dining',
                         'Groceries',
                         'Shopping',
@@ -290,7 +293,9 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
                       ])
                         DropdownMenuItem(
                           value: c,
-                          child: Text(c == 'Income' ? '+  Income' : '−  $c'),
+                          child: Text(
+                            c == 'Income' || c == 'Refund' ? '+  $c' : '−  $c',
+                          ),
                         ),
                     ],
                     onChanged: (v) => update(() => category = v!),
@@ -378,7 +383,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       item?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       name,
       category,
-      category == 'Income' ? n : -n,
+      category == 'Income' || category == 'Refund' ? n : -n,
       stamp.millisecondsSinceEpoch,
     );
     await save(book.changed(entry));
@@ -414,7 +419,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         builder: (d) => AlertDialog(
           title: const Text('Restore this journal?'),
           content: Text(
-            '${recovered.items.length} transactions and ${recovered.budgets.length} daily budgets. Use the backup passphrase to unlock this copy.',
+            '${recovered.items.length} transactions, ${recovered.goals.length} goals and ${recovered.budgets.length} daily budgets. Use the backup passphrase to unlock this copy.',
           ),
           actions: [
             TextButton(
@@ -703,38 +708,44 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             minHeight: 6,
             borderRadius: BorderRadius.circular(6),
           ),
-        if (date == today)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: const Text('Daily briefing'),
-            children: [
-              ListTile(
-                title: const Text('Opening balance'),
-                trailing: Text(cash(snap.opening)),
-              ),
-              ListTile(
-                title: const Text('Income recorded'),
-                trailing: Text(cash(snap.income)),
-              ),
-              ListTile(
-                title: const Text('Expenses'),
-                trailing: Text(cash(snap.spent)),
-              ),
-              if (snap.categories.isNotEmpty)
-                ListTile(
-                  title: const Text('Top category'),
-                  trailing: Text(
-                    snap.categories.entries
-                        .reduce((a, b) => a.value >= b.value ? a : b)
-                        .key,
-                  ),
-                ),
-              ListTile(
-                title: const Text('Current balance'),
-                trailing: Text(cash(snap.balance)),
-              ),
-            ],
+        if (snap.refunds > 0)
+          ListTile(
+            title: const Text('Refunds received'),
+            trailing: Text(cash(snap.refunds)),
           ),
+        if (!hidden)
+          Planner(key: ValueKey(date), book: book, date: date, onChange: save),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Daily briefing'),
+          children: [
+            ListTile(
+              title: const Text('Opening balance'),
+              trailing: Text(cash(snap.opening)),
+            ),
+            ListTile(
+              title: const Text('Income recorded'),
+              trailing: Text(cash(snap.income)),
+            ),
+            ListTile(
+              title: const Text('Expenses'),
+              trailing: Text(cash(snap.spent)),
+            ),
+            if (snap.categories.isNotEmpty)
+              ListTile(
+                title: const Text('Top category'),
+                trailing: Text(
+                  snap.categories.entries
+                      .reduce((a, b) => a.value >= b.value ? a : b)
+                      .key,
+                ),
+              ),
+            ListTile(
+              title: const Text('Current balance'),
+              trailing: Text(cash(snap.balance)),
+            ),
+          ],
+        ),
         WeekReview(book: book, date: date, cash: cash, hidden: hidden),
         const SizedBox(height: 22),
         const Text(
@@ -784,7 +795,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
             ),
         ],
         const Text(
-          'Local preview · Manual entries only · IST',
+          'Local preview · Entries and imports · IST',
           style: TextStyle(color: muted, fontSize: 12),
         ),
       ],
@@ -879,7 +890,7 @@ class _CredentialDialogState extends State<CredentialDialog> {
           children: [
             Text(
               erase
-                  ? 'All local entries and budgets will be removed. This cannot be undone. Export first to keep a copy.'
+                  ? 'All local entries, goals and budgets will be removed. This cannot be undone. Export first to keep a copy.'
                   : rotate
                   ? 'Use 12 or more characters. Older backups still need the old passphrase.'
                   : 'Enter the passphrase used when the file was created.',

@@ -57,5 +57,6 @@ class ImportBatch {
       existing[item.id] = item;
     }
   }
-  Book apply(Book book) => Book([...book.items, ...added], book.budgets);
+  Book apply(Book book) =>
+      Book([...book.items, ...added], book.budgets, book.goals);
 }
