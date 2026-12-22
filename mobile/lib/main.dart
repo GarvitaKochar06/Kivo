@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ledger.dart';
+import 'journal.dart';
 
 const jade = Color(0xff093e38),
     ink = Color(0xff122e2b),
@@ -346,6 +347,15 @@ class _HomeState extends State<Home> {
                 ],
               ),
               const SizedBox(height: 18),
+              if (tab == 0)
+                TextButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const Journal()),
+                  ),
+                  icon: const Icon(Icons.lock_outline, size: 17),
+                  label: const Text('Open my journal'),
+                ),
               if (tab == 0) ...[
                 card(),
                 const SizedBox(height: 8),

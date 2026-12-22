@@ -8,3 +8,7 @@ Open [the standalone demo](design/demo.html) in a browser. Select Morning, Coffe
 
 ![Evening](design/evening.jpg)
 
+
+## Optional Flutter journal
+
+Visit http://127.0.0.1:3106/ and select Open my journal. Create a dedicated test passphrase and use sample entries. Add income first to model a starting balance. Select a date before adding a transaction. Tap an entry to edit or remove it. The standalone HTML preview does not include this feature.

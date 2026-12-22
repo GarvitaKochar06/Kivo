@@ -6,3 +6,9 @@ Windows Application Control blocked dartaotruntime.exe during widget tests. Do n
 
 Work is local. Use git log -1 --oneline for the current revision. See SETUP.md for commands.
 
+
+## Local journal milestone
+
+Use Flutter on port 3106 and select Open my journal. Sample day remains separate. Local journal supports manual income and expense timestamps, editing, confirmed removal, date navigation, carry forward, spending by category, per-date budgets and a passphrase lock. Web data stays in that browser origin's local storage. No API upload.
+
+The Flutter JS build passed. A separate test origin verified creation, a ₹125.50 sample expense, reload, lock, unlock and recovery. Dart checks covered IST midnight, carry, edits, removal, budgets, encryption and wrong passphrase rejection. Six Python tests passed. Android storage code is untested. Earlier widget runner limitations still apply. No APK or bank integration.

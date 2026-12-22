@@ -23,3 +23,5 @@ python -m http.server 3106 --bind 127.0.0.1 --directory build/web
 ```
 
 Visit http://127.0.0.1:3106/ for the independent Flutter preview. Use an authorized development environment with Android SDK, JDK and a test device for Flutter Android builds. See PROGRESS for Windows limitations.
+
+Run dart tool/check_book.dart from mobile after flutter pub get. Keep the same browser profile, exact hostname and port 3106 between sessions. The test port 3110 is separate. Restart the local preview from the Kivo folder using python -m http.server 3106 --bind 127.0.0.1 --directory mobile/build/web after building.

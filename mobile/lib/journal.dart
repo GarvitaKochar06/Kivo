@@ -1,0 +1,612 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'storage_native.dart' if (dart.library.js_interop) 'storage_web.dart';
+
+import 'book.dart';
+import 'ledger.dart';
+import 'vault.dart';
+import 'main.dart' show jade, ink, muted, paper, Waves;
+
+class Journal extends StatefulWidget {
+  const Journal({super.key});
+  @override
+  State<Journal> createState() => _JournalState();
+}
+
+class _JournalState extends State<Journal> with WidgetsBindingObserver {
+  final store = LocalStore();
+  static const slot = 'kivo.journal.v1';
+  String? saved;
+  Vault? vault;
+  Book book = Book.empty();
+  bool busy = true, hidden = false, failed = false;
+  String date = istDay(DateTime.now()),
+      today = istDay(DateTime.now()),
+      error = '';
+  final pass = TextEditingController(), confirm = TextEditingController();
+  late Timer ticker;
+  int generation = 0;
+  String cash(int n) => hidden ? '••••' : inr(n);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    ticker = Timer.periodic(const Duration(seconds: 20), (_) => roll());
+    load();
+  }
+
+  void roll() {
+    final now = istDay(DateTime.now());
+    if (now != today && !busy && ModalRoute.of(context)?.isCurrent == true) {
+      setState(() {
+        if (date == today) date = now;
+        today = now;
+      });
+    }
+  }
+
+  Future<void> load() async {
+    try {
+      saved = await store.getString(slot);
+    } catch (_) {
+      failed = true;
+      error = 'Local storage unavailable. Check your browser settings.';
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      if (vault != null || busy || pass.text.isNotEmpty) {
+        Navigator.of(context)
+            .popUntil((route) => route == ModalRoute.of(context));
+        lock();
+      }
+    }
+    if (state == AppLifecycleState.resumed) roll();
+  }
+
+  @override
+  void dispose() {
+    ticker.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    pass.dispose();
+    confirm.dispose();
+    super.dispose();
+  }
+
+  void lock() {
+    generation++;
+    pass.clear();
+    confirm.clear();
+    setState(() {
+      vault = null;
+      book = Book.empty();
+      hidden = false;
+      error = '';
+      date = today;
+    });
+  }
+
+  Future<void> unlock() async {
+    if (busy || failed) return;
+    final password = pass.text;
+    if (saved == null &&
+        (password.trim().length < 12 || password != confirm.text)) {
+      setState(
+        () => error =
+            'Use at least 12 characters and repeat the same passphrase.',
+      );
+      return;
+    }
+    final epoch = generation;
+    setState(() {
+      busy = true;
+      error = '';
+    });
+    pass.clear();
+    confirm.clear();
+    try {
+      final key = await Vault.derive(password, saved);
+      final data = saved == null ? Book.empty() : await key.open(saved!);
+      if (!mounted || generation != epoch) return;
+      if (saved == null) await persist(key, data);
+      if (mounted && generation == epoch)
+        setState(() {
+          vault = key;
+          book = data;
+        });
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => error = saved == null
+              ? 'Could not create journal. Check available storage.'
+              : 'Unable to unlock. Check the passphrase or reload this page.',
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> persist(Vault key, Book data) async {
+    final encrypted = await key.seal(data);
+    if (await store.getString(slot) != saved)
+      throw StateError('Changed in another tab');
+    await store.setString(slot, encrypted);
+    saved = encrypted;
+  }
+
+  Future<void> save(Book next) async {
+    if (busy || vault == null) return;
+    final epoch = generation;
+    setState(() => busy = true);
+    try {
+      await persist(vault!, next);
+      if (mounted && generation == epoch) setState(() => book = next);
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Not saved. Check storage or reload if another tab made changes.',
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> chooseDay() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.parse(date),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.parse(today),
+      currentDate: DateTime.parse(today),
+    );
+    if (mounted && picked != null && vault != null)
+      setState(() => date = picked.toIso8601String().substring(0, 10));
+  }
+
+  String pretty(String key) {
+    final d = DateTime.parse(key);
+    return '${d.day} ${const ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.month - 1]} ${d.year}';
+  }
+
+  Future<void> editor({RecordItem? item, bool budget = false}) async {
+    if (busy) return;
+    final initial = item?.amount.abs() ?? (budget ? book.budgets[date] : null);
+    String value = initial == null
+        ? ''
+        : '${initial ~/ 100}.${(initial % 100).toString().padLeft(2, "0")}';
+    String name = item?.name ?? '', category = item?.category ?? 'Dining';
+    final now = DateTime.now().toUtc().add(const Duration(minutes: 330));
+    TimeOfDay time = TimeOfDay.fromDateTime(
+      item?.instant.add(const Duration(minutes: 330)) ?? now,
+    );
+    final form = GlobalKey<FormState>();
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            22,
+            0,
+            22,
+            MediaQuery.viewInsetsOf(ctx).bottom + 26,
+          ),
+          child: Form(
+            key: form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  budget
+                      ? 'Daily budget'
+                      : item == null
+                      ? 'New transaction'
+                      : 'Edit transaction',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 23,
+                  ),
+                ),
+                Text(pretty(date), style: const TextStyle(color: muted)),
+                if (!budget) ...[
+                  TextFormField(
+                    initialValue: name,
+                    maxLength: 48,
+                    decoration: const InputDecoration(
+                      labelText: 'Merchant or income source',
+                    ),
+                    onChanged: (v) => name = v.trim(),
+                    validator: (_) => name.isEmpty ? 'Enter a name' : null,
+                  ),
+                  DropdownButtonFormField<String>(
+                    initialValue: category,
+                    decoration: const InputDecoration(labelText: 'Type'),
+                    items: [
+                      for (final c in [
+                        'Income',
+                        'Dining',
+                        'Groceries',
+                        'Shopping',
+                        'Transport',
+                        'Bills',
+                        'Other',
+                      ])
+                        DropdownMenuItem(
+                          value: c,
+                          child: Text(c == 'Income' ? '+  Income' : '−  $c'),
+                        ),
+                    ],
+                    onChanged: (v) => category = v!,
+                  ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.schedule),
+                    label: Text('${time.format(ctx)} IST'),
+                    onPressed: () async {
+                      final choice = await showTimePicker(
+                        context: ctx,
+                        initialTime: time,
+                      );
+                      if (choice != null && ctx.mounted)
+                        update(() => time = choice);
+                    },
+                  ),
+                ],
+                TextFormField(
+                  initialValue: value,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Amount',
+                    prefixText: '₹ ',
+                  ),
+                  onChanged: (v) => value = v,
+                  validator: (_) => parseMoney(value) == null
+                      ? 'Use a positive amount with up to two decimals'
+                      : null,
+                ),
+                const SizedBox(height: 18),
+                FilledButton(
+                  onPressed: () {
+                    if (form.currentState!.validate())
+                      Navigator.pop(ctx, 'save');
+                  },
+                  child: const Text('Save'),
+                ),
+                if (item != null)
+                  TextButton(
+                    onPressed: () async {
+                      final yes = await showDialog<bool>(
+                        context: ctx,
+                        builder: (d) => AlertDialog(
+                          title: const Text('Remove this transaction?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(d, false),
+                              child: const Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(d, true),
+                              child: const Text('Remove'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (yes == true && ctx.mounted)
+                        Navigator.pop(ctx, 'remove');
+                    },
+                    child: const Text(
+                      'Remove transaction',
+                      style: TextStyle(color: Colors.red),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || result == null || vault == null) return;
+    if (result == 'remove') {
+      await save(book.changed(item!, remove: true));
+      return;
+    }
+    final n = parseMoney(value)!;
+    if (budget) {
+      await save(book.withBudget(date, n));
+      return;
+    }
+    final stamp = istInstant(date, time.hour, time.minute);
+    final entry = RecordItem(
+      item?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      name,
+      category,
+      category == 'Income' ? n : -n,
+      stamp.millisecondsSinceEpoch,
+    );
+    await save(book.changed(entry));
+  }
+
+  Widget gate() => ListView(
+    padding: const EdgeInsets.all(25),
+    children: [
+      const SizedBox(height: 22),
+      const Align(
+        alignment: Alignment.centerLeft,
+        child: CircleAvatar(
+          radius: 28,
+          backgroundColor: jade,
+          child: Icon(Icons.lock_outline, color: paper),
+        ),
+      ),
+      const SizedBox(height: 26),
+      Text(
+        saved == null ? 'Create your journal' : 'Welcome back',
+        style: const TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -1,
+        ),
+      ),
+      const SizedBox(height: 12),
+      const Text(
+        'Local preview · No bank connected',
+        style: TextStyle(color: jade, fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: 10),
+      const Text(
+        'Entries stay encrypted in this browser or app. Clearing storage or losing your passphrase means losing access. Use sample data while testing. Never enter a banking password or PIN.',
+        style: TextStyle(height: 1.55, color: muted),
+      ),
+      const SizedBox(height: 22),
+      for (final field in [pass, if (saved == null) confirm])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: TextField(
+            controller: field,
+            enabled: !busy && !failed,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              labelText: field == pass
+                  ? 'Journal passphrase'
+                  : 'Repeat passphrase',
+              helperText: field == pass && saved == null
+                  ? 'At least 12 characters'
+                  : null,
+            ),
+          ),
+        ),
+      if (error.isNotEmpty)
+        Text(error, style: const TextStyle(color: Colors.red)),
+      FilledButton(
+        onPressed: busy || failed ? null : unlock,
+        child: Text(
+          busy
+              ? 'Working…'
+              : saved == null
+              ? 'Create journal'
+              : 'Unlock',
+        ),
+      ),
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Back to sample day'),
+      ),
+    ],
+  );
+  Widget body() {
+    final snap = book.on(date);
+    final left = (snap.budget ?? 0) - snap.spent;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              tooltip: 'Previous day',
+              onPressed: date == '2000-01-01'
+                  ? null
+                  : () => setState(
+                      () =>
+                          date = DateTime.parse('${date}T00:00Z')
+                              .subtract(const Duration(days: 1))
+                              .toIso8601String()
+                              .substring(0, 10),
+                    ),
+              icon: const Icon(Icons.chevron_left),
+            ),
+            TextButton.icon(
+              onPressed: chooseDay,
+              icon: const Icon(Icons.calendar_today_outlined, size: 17),
+              label: Text('${today == date ? "Today · " : ""}${pretty(date)}'),
+            ),
+            IconButton(
+              tooltip: 'Next day',
+              onPressed: date.compareTo(today) >= 0
+                  ? null
+                  : () => setState(
+                      () =>
+                          date = DateTime.parse('${date}T00:00Z')
+                              .add(const Duration(days: 1))
+                              .toIso8601String()
+                              .substring(0, 10),
+                    ),
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: jade,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: CustomPaint(
+            painter: Waves(),
+            child: Padding(
+              padding: const EdgeInsets.all(22),
+              child: DefaultTextStyle(
+                style: const TextStyle(color: Colors.white),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(child: Text('Recorded balance')),
+                        IconButton(
+                          tooltip: hidden ? 'Show amounts' : 'Hide amounts',
+                          color: Colors.white,
+                          onPressed: () => setState(() => hidden = !hidden),
+                          icon: Icon(
+                            hidden
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                        ),
+                      ],
+                    ),
+                    FittedBox(
+                      child: Text(
+                        cash(snap.balance),
+                        style: const TextStyle(fontSize: 38, letterSpacing: -1),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text('Opening   ${cash(snap.opening)}'),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Income   ${cash(snap.income)}     Spent   ${cash(snap.spent)}',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          onTap: () => editor(budget: true),
+          title: const Text('Daily budget'),
+          trailing: const Icon(Icons.edit_outlined, size: 19),
+          subtitle: Text(
+            snap.budget == null
+                ? 'Set a limit for this date'
+                : '${cash(left.abs())} ${left < 0 ? "over" : "left"} of ${cash(snap.budget!)}',
+          ),
+        ),
+        if (snap.budget != null && !hidden)
+          LinearProgressIndicator(
+            value: (snap.spent / snap.budget!).clamp(0, 1),
+            color: left < 0 ? Colors.deepOrange : jade,
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        const SizedBox(height: 22),
+        const Text(
+          'Transactions',
+          style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+        ),
+        if (snap.entries.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+              'No entries for this date. Add income or an expense below.',
+              style: TextStyle(color: muted),
+            ),
+          ),
+        for (final i in snap.entries)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            onTap: () => editor(item: i),
+            leading: CircleAvatar(
+              backgroundColor: i.amount > 0
+                  ? const Color(0xffc7efdb)
+                  : const Color(0xfff7e5ce),
+              child: Icon(
+                i.amount > 0 ? Icons.south_west : Icons.north_east,
+                color: ink,
+              ),
+            ),
+            title: Text(i.name),
+            subtitle: Text('${i.category} · ${i.clock} IST'),
+            trailing: Text(
+              cash(i.amount),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        if (snap.categories.isNotEmpty) ...[
+          const Divider(),
+          const Text(
+            'Spending by category',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          for (final cat in snap.categories.entries)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(cat.key),
+              trailing: Text(cash(cat.value)),
+            ),
+        ],
+        const Text(
+          'Local preview · Manual entries only · IST',
+          style: TextStyle(color: muted, fontSize: 12),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('My journal'),
+      actions: [
+        if (vault != null)
+          IconButton(
+            onPressed: lock,
+            tooltip: 'Lock journal',
+            icon: const Icon(Icons.lock_outline),
+          ),
+      ],
+    ),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: busy
+              ? const Center(child: CircularProgressIndicator())
+              : vault == null
+              ? gate()
+              : body(),
+        ),
+      ),
+    ),
+    floatingActionButton: vault == null || busy
+        ? null
+        : FloatingActionButton.extended(
+            backgroundColor: jade,
+            foregroundColor: paper,
+            onPressed: () => editor(),
+            icon: const Icon(Icons.add),
+            label: const Text('Add entry'),
+          ),
+  );
+}
