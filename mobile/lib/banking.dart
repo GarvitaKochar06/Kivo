@@ -109,7 +109,7 @@ class _BankingState extends State<Banking> {
                         children: [
                           Icon(
                             Icons.account_balance_outlined,
-                            color: Color(0xff5945bd),
+                            color: Color(0xff00765f),
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -124,7 +124,7 @@ class _BankingState extends State<Banking> {
                           Text(
                             'DEMO',
                             style: TextStyle(
-                              color: Color(0xff5945bd),
+                              color: Color(0xff00765f),
                               fontWeight: FontWeight.w800,
                               fontSize: 11,
                             ),
@@ -233,4 +233,25 @@ class _BankingState extends State<Banking> {
       ),
     ),
   );
+}
+
+Future<void> importStatement(BuildContext context) async {
+  try {
+    final content = await LocalStore().pickFile(csv: true);
+    if (content == null || !context.mounted) return;
+    readRows(content);
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => Journal(initialCsv: content)),
+    );
+  } catch (e) {
+    if (context.mounted)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is FormatException ? e.message : 'Choose a valid UTF-8 CSV file.',
+          ),
+        ),
+      );
+  }
 }

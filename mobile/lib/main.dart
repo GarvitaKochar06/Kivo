@@ -4,10 +4,10 @@ import 'ledger.dart';
 import 'banking.dart';
 import 'journal.dart';
 
-const jade = Color(0xff5945bd),
-    ink = Color(0xff211e38),
-    muted = Color(0xff716e82),
-    paper = Color(0xfff7f6fa);
+const jade = Color(0xff00765f),
+    ink = Color(0xff16252b),
+    muted = Color(0xff586970),
+    paper = Color(0xfff5f7f8);
 void main() => runApp(const Kivo());
 
 class Kivo extends StatelessWidget {
@@ -21,7 +21,7 @@ class Kivo extends StatelessWidget {
         primary: jade,
         onSurface: ink,
         surface: Colors.white,
-        outline: const Color(0xffd7d2e5),
+        outline: const Color(0xffced9da),
       ),
       scaffoldBackgroundColor: paper,
       cardTheme: CardThemeData(
@@ -29,8 +29,8 @@ class Kivo extends StatelessWidget {
         margin: EdgeInsets.zero,
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xffebe9f1)),
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: Color(0xffdfe6e7)),
         ),
       ),
       appBarTheme: const AppBarTheme(
@@ -47,17 +47,13 @@ class Kivo extends StatelessWidget {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 46),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 46),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
         ),
       ),
       inputDecorationTheme: const InputDecorationTheme(
@@ -111,7 +107,7 @@ class _HomeState extends State<Home> {
     child: Text(
       text,
       style: const TextStyle(
-        fontSize: 21,
+        fontSize: 19,
         fontWeight: FontWeight.w700,
         letterSpacing: -.6,
       ),
@@ -202,60 +198,87 @@ class _HomeState extends State<Home> {
     });
   }
 
-  Widget card() => Container(
-    decoration: BoxDecoration(
-      color: const Color(0xff0b2050),
-      borderRadius: BorderRadius.circular(26),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: CustomPaint(
-      painter: Vista(day.stage),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
-        child: DefaultTextStyle(
-          style: const TextStyle(color: Colors.white, fontSize: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Expanded(child: Text('Estimated balance')),
-                  IconButton(
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0x44231d49),
-                    ),
-                    color: Colors.white,
-                    tooltip: hidden ? 'Show amounts' : 'Hide amounts',
-                    onPressed: () => setState(() => hidden = !hidden),
-                    icon: Icon(
-                      hidden
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 21,
-                    ),
-                  ),
-                ],
+  Widget total(String name, int value, IconData icon) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: const Color(0xff89e5c8), size: 16),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                name,
+                style: const TextStyle(color: Color(0xffcee0df), fontSize: 13),
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  amount(day.balance),
-                  style: const TextStyle(
-                    fontSize: 44,
-                    letterSpacing: -1.4,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 36),
-              Text(
-                'Demo    /       ${sample[day.stage].time} IST',
-                style: const TextStyle(color: Color(0xffd4e6ff), fontSize: 13),
-              ),
-            ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            amount(value),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-      ),
+      ],
+    ),
+  );
+  Widget card() => Container(
+    padding: const EdgeInsets.fromLTRB(22, 12, 18, 22),
+    decoration: BoxDecoration(
+      color: const Color(0xff123338),
+      borderRadius: BorderRadius.circular(15),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Estimated balance',
+                style: TextStyle(color: Color(0xffd5e6e4), fontSize: 15),
+              ),
+            ),
+            IconButton(
+              tooltip: hidden ? 'Show amounts' : 'Hide amounts',
+              color: Colors.white,
+              onPressed: () => setState(() => hidden = !hidden),
+              icon: Icon(
+                hidden
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            amount(day.balance),
+            style: const TextStyle(
+              letterSpacing: -1.3,
+              fontSize: 42,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        const Divider(height: 35, color: Color(0xff365458)),
+        Row(
+          children: [
+            total('Income', sample.first.paise, Icons.south_west),
+            total('Spent', day.spent, Icons.north_east),
+          ],
+        ),
+      ],
     ),
   );
   Widget budget() {
@@ -286,8 +309,8 @@ class _HomeState extends State<Home> {
             value: (day.spent / day.budget).clamp(0, 1),
             minHeight: 7,
             borderRadius: BorderRadius.circular(5),
-            color: left < 0 ? const Color(0xffbd613e) : const Color(0xff7760df),
-            backgroundColor: const Color(0xffeeeafa),
+            color: left < 0 ? const Color(0xffbd613e) : const Color(0xff00987d),
+            backgroundColor: const Color(0xffe6eeee),
           ),
         line('${amount(day.spent)} spent', 'of ${amount(day.budget)}'),
       ],
@@ -300,7 +323,7 @@ class _HomeState extends State<Home> {
       'Groceries' => (Icons.shopping_basket_outlined, 0xffffe481),
       'Income' => (Icons.south_west, 0xffd2f6ea),
       'Transport' => (Icons.directions_car_outlined, 0xffdce9f8),
-      _ => (Icons.shopping_bag_outlined, 0xffe6e2f6),
+      _ => (Icons.shopping_bag_outlined, 0xffe2edfa),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -342,7 +365,8 @@ class _HomeState extends State<Home> {
               fit: BoxFit.scaleDown,
               child: Text(
                 (e.paise > 0 && !hidden ? '+' : '') + amount(e.paise),
-                style: const TextStyle(
+                style: TextStyle(
+                  color: e.paise > 0 ? jade : ink,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),
@@ -360,19 +384,17 @@ class _HomeState extends State<Home> {
     Icons.bar_chart_rounded,
     Icons.nights_stay_outlined,
   ];
-  Widget brand() => const Row(
-    children: [
-      Icon(Icons.landscape_rounded, color: jade, size: 33),
-      SizedBox(width: 6),
-      Text(
-        'kivo',
-        style: TextStyle(
-          fontSize: 30,
-          fontWeight: FontWeight.w900,
-          letterSpacing: -1.6,
-        ),
-      ),
-    ],
+
+  String query = '';
+  void select(int i) => setState(() {
+    if (i != tab) query = '';
+    tab = i;
+  });
+  void banking() => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => Banking(bank: bank, hidden: hidden),
+    ),
   );
   Widget journal() => TextButton.icon(
     onPressed: () => Navigator.push(
@@ -380,69 +402,82 @@ class _HomeState extends State<Home> {
       MaterialPageRoute(builder: (_) => const Journal()),
     ),
     icon: const Icon(Icons.lock_outline, size: 17),
-    label: const FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text('Open my journal'),
-    ),
+    label: const FittedBox(fit: BoxFit.scaleDown, child: Text('My journal')),
   );
   Widget panel(Widget child) => Card(
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(18, 2, 18, 16),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
       child: child,
     ),
   );
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 1020;
+    final wide = MediaQuery.sizeOf(context).width >= 960;
+    final rows = day.entries.reversed
+        .where(
+          (e) =>
+              tab != 1 ||
+              ('${e.merchant} ${e.category}').toLowerCase().contains(query),
+        )
+        .toList();
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: OutlinedButton.icon(
+            onPressed: banking,
+            icon: const Icon(Icons.account_balance_outlined, size: 18),
+            label: const FittedBox(child: Text('Banking')),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: FilledButton.icon(
+            onPressed: () => edit(false),
+            icon: const Icon(Icons.add, size: 19),
+            label: const FittedBox(child: Text('Expense')),
+          ),
+        ),
+      ],
+    );
     final summary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (tab == 0) ...[card(), const SizedBox(height: 16)],
+        card(),
+        const SizedBox(height: 16),
+        if (tab != 2 && tab != 3) panel(budget()),
+        const SizedBox(height: 14),
         Row(
           children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => edit(false),
-                icon: const Icon(Icons.add, size: 19),
-                label: const Text('Expense'),
+            const Expanded(
+              child: Text(
+                'Sample day',
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => Banking(bank: bank, hidden: hidden),
-                  ),
-                ),
-                icon: const Icon(Icons.account_balance_outlined, size: 18),
-                label: const Text('Banking'),
-              ),
+            Text(
+              '${sample[day.stage].time} IST',
+              style: const TextStyle(color: muted),
             ),
           ],
         ),
-
-        if (tab == 0) ...[
-          const SizedBox(height: 18),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-              child: budget(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              for (int i = 0; i < 4; i++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
+        const SizedBox(height: 6),
+        Material(
+          color: const Color(0xffe6ecee),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: Row(
+              children: [
+                for (int i = 0; i < 4; i++)
+                  Expanded(
                     child: TextButton(
                       style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        backgroundColor: i == day.stage ? ink : Colors.white,
-                        foregroundColor: i == day.stage ? Colors.white : muted,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        backgroundColor: day.stage == i
+                            ? Colors.white
+                            : Colors.transparent,
+                        foregroundColor: day.stage == i ? jade : muted,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -451,26 +486,54 @@ class _HomeState extends State<Home> {
                       child: FittedBox(
                         child: Text(
                           times[i],
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ],
+        ),
       ],
     );
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (tab < 2) ...[
-          title(tab == 0 ? 'Latest activity' : 'All activity'),
-          for (final e in day.entries.reversed.take(
-            tab == 0 ? 4 : day.entries.length,
-          ))
+          Row(
+            children: [
+              Expanded(
+                child: title(tab == 0 ? 'Latest activity' : 'All activity'),
+              ),
+              if (tab == 0)
+                TextButton(
+                  onPressed: () => select(1),
+                  child: const Text('View all'),
+                ),
+            ],
+          ),
+          if (tab == 1)
+            TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Search merchant or category',
+              ),
+              onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
+            ),
+          if (rows.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Text('No matching transactions.'),
+            ),
+
+          for (final e in rows.take(tab == 0 ? 4 : day.entries.length)) ...[
+            const Divider(height: 12, color: Color(0xffe8eeee)),
             transaction(e),
+          ],
           if (tab == 1 && day.manual.isNotEmpty)
             TextButton(
               onPressed: () => setState(() => day.manual.removeLast()),
@@ -501,117 +564,149 @@ class _HomeState extends State<Home> {
         ],
       ],
     );
+
     return Scaffold(
       body: SafeArea(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Column(
           children: [
-            if (wide)
-              SizedBox(
-                width: 210,
-                child: Material(
-                  color: Colors.white,
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 32,
-                    ),
+            Material(
+              color: Colors.white,
+              child: Center(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 1190),
+                  height: wide ? 76 : 58,
+                  padding: EdgeInsets.symmetric(horizontal: wide ? 32 : 16),
+                  child: Row(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 14, bottom: 40),
-                        child: brand(),
+                      const Icon(
+                        Icons.stacked_bar_chart_rounded,
+                        color: jade,
+                        size: 34,
                       ),
-                      for (int i = 0; i < 4; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            selected: i == tab,
-                            selectedTileColor: const Color(0xffefebff),
-                            leading: Icon(icons[i]),
-                            title: Text(
-                              titles[i],
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                      const Text(
+                        'Kivo',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                      if (wide) ...[
+                        const SizedBox(width: 48),
+                        for (int i = 0; i < 4; i++)
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              foregroundColor: i == tab ? jade : muted,
+                              backgroundColor: i == tab
+                                  ? const Color(0xffe5f5ef)
+                                  : null,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            onTap: () => setState(() => tab = i),
+                            onPressed: () => select(i),
+                            child: Text(titles[i]),
                           ),
-                        ),
-                      const SizedBox(height: 24),
-                      const Divider(),
+                      ],
+                      const Spacer(),
                       journal(),
                     ],
                   ),
                 ),
               ),
+            ),
+            const Divider(height: 1, color: Color(0xffdee6e6)),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: wide ? 1120 : 600),
+                  constraints: BoxConstraints(maxWidth: wide ? 1190 : 620),
                   child: ListView(
                     key: ValueKey(tab),
                     padding: EdgeInsets.symmetric(
-                      horizontal: wide ? 36 : 18,
-                      vertical: wide ? 38 : 12,
+                      horizontal: wide ? 32 : 16,
+                      vertical: wide ? 34 : 12,
                     ),
                     children: [
-                      if (!wide)
-                        Row(
-                          children: [
-                            brand(),
-                            Expanded(
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: journal(),
-                              ),
-                            ),
-                          ],
-                        ),
-                      SizedBox(height: wide ? 0 : 12),
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              tab == 0 ? 'Hello, Garvita' : titles[tab],
-                              style: TextStyle(
-                                fontSize: wide ? 34 : 25,
-                                letterSpacing: -1,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tab == 0 ? 'Overview' : titles[tab],
+                                  style: TextStyle(
+                                    fontSize: wide ? 32 : 25,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -.9,
+                                  ),
+                                ),
+                                const Text(
+                                  'Demo account  /  INR',
+                                  style: TextStyle(color: muted, fontSize: 13),
+                                ),
+                              ],
                             ),
                           ),
-                          const Chip(
-                            avatar: Icon(Icons.circle, size: 9, color: jade),
-                            label: Text('Demo', style: TextStyle(fontSize: 12)),
-                            side: BorderSide.none,
-                            backgroundColor: Color(0xffebe7fa),
-                          ),
+                          if (wide)
+                            SizedBox(width: 270, child: actions)
+                          else if (tab == 0)
+                            IconButton(
+                              tooltip: 'Import CSV',
+                              onPressed: () => importStatement(context),
+                              icon: const Icon(Icons.file_upload_outlined),
+                            ),
                         ],
                       ),
+                      if (!wide) ...[const SizedBox(height: 10), actions],
                       SizedBox(height: wide ? 26 : 14),
                       if (wide)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(flex: 11, child: summary),
+                            Expanded(flex: 9, child: summary),
                             const SizedBox(width: 24),
-                            Expanded(flex: 10, child: panel(details)),
+                            Expanded(flex: 12, child: panel(details)),
                           ],
                         )
-                      else ...[
+                      else if (tab == 0) ...[
                         summary,
                         const SizedBox(height: 16),
                         panel(details),
+                      ] else ...[
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => setState(() => hidden = !hidden),
+                            child: Text(
+                              hidden ? 'Show amounts' : 'Hide amounts',
+                            ),
+                          ),
+                        ),
+                        panel(details),
                       ],
-                      const SizedBox(height: 18),
-                      const Text(
-                        'Demo purchases reset on reload. Save entries in your journal.',
-                        style: TextStyle(fontSize: 12, color: muted),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            'Demo entries reset on reload. Use My journal to save records.',
+                            style: TextStyle(fontSize: 12, color: muted),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => importStatement(context),
+                            icon: const Icon(
+                              Icons.file_upload_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Import CSV'),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -623,144 +718,15 @@ class _HomeState extends State<Home> {
       bottomNavigationBar: wide
           ? null
           : NavigationBar(
-              height: 70,
-              backgroundColor: Colors.white,
-              indicatorColor: const Color(0xffebe6ff),
+              height: 66,
+              indicatorColor: const Color(0xffdaf3ea),
               selectedIndex: tab,
-              onDestinationSelected: (i) => setState(() => tab = i),
+              onDestinationSelected: select,
               destinations: [
                 for (int i = 0; i < 4; i++)
-                  NavigationDestination(
-                    icon: Icon(
-                      [
-                        Icons.home_outlined,
-                        Icons.receipt_long_outlined,
-                        Icons.bar_chart_rounded,
-                        Icons.nights_stay_outlined,
-                      ][i],
-                    ),
-                    label: titles[i],
-                  ),
+                  NavigationDestination(icon: Icon(icons[i]), label: titles[i]),
               ],
             ),
     );
   }
-}
-
-class Vista extends CustomPainter {
-  final int stage;
-  Vista(this.stage);
-  @override
-  void paint(Canvas c, Size size) {
-    final w = size.width, h = size.height;
-    final sky = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Color([0xff7979d9, 0xff548ad5, 0xff8667cc, 0xff302863][stage]),
-          Color([0xffffc7b1, 0xffa9e2ee, 0xffffa893, 0xffb17abc][stage]),
-          const Color(0xffffd399),
-        ],
-      ).createShader(Offset.zero & size);
-    c.drawRect(Offset.zero & size, sky);
-    final sun = Offset(w * .79, h * [.49, .34, .39, .27][stage]);
-    for (final radius in [44.0, 34.0, 25.0]) {
-      c.drawCircle(
-        sun,
-        radius,
-        Paint()
-          ..color = radius == 25
-              ? const Color(0xffffedca)
-              : const Color(0x20fff1d8),
-      );
-    }
-    void ridge(int color, List<double> ys) {
-      final path = Path()..moveTo(0, h);
-      for (int i = 0; i < ys.length; i++) {
-        path.lineTo(w * i / (ys.length - 1), h * ys[i]);
-      }
-      c.drawPath(
-        path
-          ..lineTo(w, h)
-          ..close(),
-        Paint()..color = Color(color),
-      );
-    }
-
-    ridge(0xffa477ae, [
-      .25,
-      .38,
-      .34,
-      .42,
-      .51,
-      .5,
-      .53,
-      .48,
-      .56,
-      .46,
-      .49,
-      .55,
-      .43,
-      .39,
-      .31,
-    ]);
-    ridge(0xff725899, [
-      .51,
-      .47,
-      .5,
-      .62,
-      .58,
-      .63,
-      .55,
-      .62,
-      .68,
-      .61,
-      .62,
-      .54,
-      .51,
-      .42,
-    ]);
-    ridge(0xff473c79, [
-      .42,
-      .54,
-      .61,
-      .65,
-      .62,
-      .7,
-      .72,
-      .76,
-      .81,
-      .75,
-      .74,
-      .67,
-      .6,
-      .58,
-    ]);
-    ridge(0xff272554, [.6, .62, .75, .72, .81, .89, .92, .84, .78, .73]);
-    for (int i = 0; i < 45; i++) {
-      final x = w * (1 - i / 150),
-          y = h * (.76 + i / 230),
-          r = (8 + (i * 17) % 29) * (1 - i / 60);
-      c.drawPath(
-        Path()
-          ..moveTo(x, y - r)
-          ..lineTo(x - r * .24, y + 3)
-          ..lineTo(x + r * .24, y + 3)
-          ..close(),
-        Paint()..color = const Color(0xff272554),
-      );
-    }
-    c.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xff201e49), Color(0xbb302459), Color(0x00252351)],
-          stops: [0, .37, .76],
-        ).createShader(Offset.zero & size),
-    );
-  }
-
-  @override
-  bool shouldRepaint(Vista old) => old.stage != stage;
 }
