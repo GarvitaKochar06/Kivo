@@ -4,6 +4,23 @@ import 'package:kivo/main.dart';
 import 'package:kivo/ledger.dart';
 
 void main() {
+  testWidgets('purchase preview and editable shortcut', (t) async {
+    t.view.physicalSize = const Size(1280, 1200);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(const Kivo());
+    expect(find.text('Spending mix'), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('preview')), '800');
+    await t.pumpAndSettle();
+    expect(find.textContaining('Over budget by'), findsOneWidget);
+    await t.tap(find.text('Add Blinkit'));
+    await t.pumpAndSettle();
+    expect(find.text('650.00'), findsOneWidget);
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('98,450'), findsOneWidget);
+  });
   testWidgets('desktop overview and navigation', (t) async {
     t.view.physicalSize = const Size(1280, 860);
     t.view.devicePixelRatio = 1;
@@ -11,8 +28,10 @@ void main() {
     addTearDown(t.view.resetDevicePixelRatio);
     await t.pumpWidget(const Kivo());
     expect(find.byType(NavigationBar), findsNothing);
-    expect(t.getTopLeft(find.text('Latest activity')).dx,
-        greaterThan(t.getTopLeft(find.text('Estimated balance')).dx));
+    expect(
+      t.getTopLeft(find.text('Latest activity')).dx,
+      greaterThan(t.getTopLeft(find.text('Estimated balance')).dx),
+    );
     await t.tap(find.text('View all'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'groceries');

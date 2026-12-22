@@ -113,9 +113,11 @@ class _HomeState extends State<Home> {
       ),
     ),
   );
-  Future<void> edit(bool budget) async {
+  Future<void> edit(bool budget, [Entry? preset]) async {
     final form = GlobalKey<FormState>();
-    String merchant = '', category = 'Dining', value = '';
+    String merchant = preset?.merchant ?? '',
+        category = preset?.category ?? 'Dining',
+        value = preset == null ? '' : (-preset.paise / 100).toStringAsFixed(2);
     final accepted = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -140,6 +142,7 @@ class _HomeState extends State<Home> {
               ),
               if (!budget) ...[
                 TextFormField(
+                  initialValue: merchant,
                   maxLength: 40,
                   decoration: const InputDecoration(labelText: 'Merchant'),
                   onChanged: (s) => merchant = s.trim(),
@@ -162,6 +165,7 @@ class _HomeState extends State<Home> {
                 ),
               ],
               TextFormField(
+                initialValue: value,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -249,7 +253,11 @@ class _HomeState extends State<Home> {
             IconButton(
               tooltip: hidden ? 'Show amounts' : 'Hide amounts',
               color: Colors.white,
-              onPressed: () => setState(() => hidden = !hidden),
+              onPressed: () => setState(() {
+                preview.clear();
+                planned = null;
+                hidden = !hidden;
+              }),
               icon: Icon(
                 hidden
                     ? Icons.visibility_off_outlined
@@ -385,8 +393,205 @@ class _HomeState extends State<Home> {
     Icons.nights_stay_outlined,
   ];
 
+  final preview = TextEditingController();
+  @override
+  void dispose() {
+    preview.dispose();
+    super.dispose();
+  }
+
+  int? planned;
+  static const palette = [
+    Color(0xff00836c),
+    Color(0xffe89b3c),
+    Color(0xff5276bd),
+    Color(0xffc96455),
+    Color(0xff6b8691),
+  ];
+  Widget breakdown() {
+    final data = day.categories.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final spent = day.spent;
+
+    return panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          title('Spending mix'),
+          if (hidden)
+            const Text('Show amounts to see the breakdown.')
+          else if (spent == 0)
+            const Text('Your first expense will appear here.')
+          else
+            LayoutBuilder(
+              builder: (context, c) {
+                final chart = SizedBox.square(
+                  dimension: 126,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      for (int i = 0; i < data.length; i++)
+                        Builder(
+                          builder: (_) {
+                            final rotation =
+                                data
+                                    .take(i)
+                                    .fold<int>(0, (sum, e) => sum + e.value) /
+                                spent;
+                            return Positioned.fill(
+                              child: Transform.rotate(
+                                angle: rotation * 6.2831853,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 14,
+                                  strokeCap: StrokeCap.butt,
+                                  backgroundColor: Colors.transparent,
+                                  color: palette[i % palette.length],
+                                  value: data[i].value / spent,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Spent',
+                            style: TextStyle(color: muted, fontSize: 12),
+                          ),
+                          SizedBox(
+                            width: 89,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                amount(spent),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 20,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+                final legend = Column(
+                  children: [
+                    for (int i = 0; i < data.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 10,
+                              color: palette[i % palette.length],
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(data[i].key)),
+                            Text(
+                              '${(data[i].value * 100 / spent).round()}%',
+                              style: const TextStyle(color: muted),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  amount(data[i].value),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                );
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 18, 8, 12),
+                  child: c.maxWidth < 410
+                      ? Column(
+                          children: [chart, const SizedBox(height: 20), legend],
+                        )
+                      : Row(
+                          children: [
+                            chart,
+                            const SizedBox(width: 28),
+                            Expanded(child: legend),
+                          ],
+                        ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget forecast() {
+    final left = day.remaining - (planned ?? 0);
+    return panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          title('Can I afford it?'),
+          const Text(
+            'Check a purchase against today’s budget without adding an expense.',
+            style: TextStyle(color: muted),
+          ),
+          const SizedBox(height: 16),
+          if (hidden)
+            const Text('Show amounts to use the calculator.')
+          else ...[
+            TextField(
+              key: const ValueKey('preview'),
+              controller: preview,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                labelText: 'Purchase amount',
+                prefixText: '₹ ',
+                errorText: planned == -1
+                    ? 'Enter a positive amount with up to two decimals'
+                    : null,
+              ),
+              onChanged: (v) => setState(
+                () => planned = v.trim().isEmpty ? null : parseMoney(v) ?? -1,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (planned != null && planned! > 0) ...[
+              Text(
+                left < 0
+                    ? 'Over budget by ${amount(-left)}'
+                    : 'Budget after purchase: ${amount(left)}',
+                style: TextStyle(
+                  color: left < 0 ? const Color(0xffab402d) : jade,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              line('Balance after purchase', amount(day.balance - planned!)),
+            ] else
+              Text(
+                'Daily budget: ${amount(day.budget)}',
+                style: const TextStyle(color: muted),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
   String query = '';
   void select(int i) => setState(() {
+    preview.clear();
+    planned = null;
     if (i != tab) query = '';
     tab = i;
   });
@@ -534,6 +739,26 @@ class _HomeState extends State<Home> {
             const Divider(height: 12, color: Color(0xffe8eeee)),
             transaction(e),
           ],
+          if (tab == 0) ...[
+            const Divider(height: 28),
+            const Text(
+              'Quick expense',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final e in sample.skip(1))
+                  ActionChip(
+                    avatar: const Icon(Icons.add, size: 16),
+                    label: Text('Add ${e.merchant}'),
+                    onPressed: () => edit(false, e),
+                  ),
+              ],
+            ),
+          ],
           if (tab == 1 && day.manual.isNotEmpty)
             TextButton(
               onPressed: () => setState(() => day.manual.removeLast()),
@@ -680,13 +905,34 @@ class _HomeState extends State<Home> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
-                            onPressed: () => setState(() => hidden = !hidden),
+                            onPressed: () => setState(() {
+                              preview.clear();
+                              planned = null;
+                              hidden = !hidden;
+                            }),
                             child: Text(
                               hidden ? 'Show amounts' : 'Hide amounts',
                             ),
                           ),
                         ),
                         panel(details),
+                      ],
+                      if (tab == 0) ...[
+                        const SizedBox(height: 20),
+                        if (wide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 9, child: forecast()),
+                              const SizedBox(width: 24),
+                              Expanded(flex: 12, child: breakdown()),
+                            ],
+                          )
+                        else ...[
+                          breakdown(),
+                          const SizedBox(height: 16),
+                          forecast(),
+                        ],
                       ],
                       const SizedBox(height: 16),
                       Wrap(
