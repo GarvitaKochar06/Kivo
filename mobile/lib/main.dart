@@ -4,10 +4,10 @@ import 'ledger.dart';
 import 'banking.dart';
 import 'journal.dart';
 
-const jade = Color(0xff2257ed),
-    ink = Color(0xff10244a),
-    muted = Color(0xff586989),
-    paper = Color(0xfff4f7fd);
+const jade = Color(0xff5945bd),
+    ink = Color(0xff211e38),
+    muted = Color(0xff716e82),
+    paper = Color(0xfff7f6fa);
 void main() => runApp(const Kivo());
 
 class Kivo extends StatelessWidget {
@@ -21,7 +21,7 @@ class Kivo extends StatelessWidget {
         primary: jade,
         onSurface: ink,
         surface: Colors.white,
-        outline: const Color(0xffacbbda),
+        outline: const Color(0xffd7d2e5),
       ),
       scaffoldBackgroundColor: paper,
       cardTheme: CardThemeData(
@@ -30,7 +30,7 @@ class Kivo extends StatelessWidget {
         color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xffe1e8f8)),
+          side: const BorderSide(color: Color(0xffebe9f1)),
         ),
       ),
       appBarTheme: const AppBarTheme(
@@ -48,7 +48,7 @@ class Kivo extends StatelessWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 46),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(24),
           ),
         ),
       ),
@@ -56,7 +56,7 @@ class Kivo extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 46),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(24),
           ),
         ),
       ),
@@ -205,11 +205,11 @@ class _HomeState extends State<Home> {
   Widget card() => Container(
     decoration: BoxDecoration(
       color: const Color(0xff0b2050),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(26),
     ),
     clipBehavior: Clip.antiAlias,
     child: CustomPaint(
-      painter: Waves(),
+      painter: Vista(day.stage),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
         child: DefaultTextStyle(
@@ -221,6 +221,9 @@ class _HomeState extends State<Home> {
                 children: [
                   const Expanded(child: Text('Estimated balance')),
                   IconButton(
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0x44231d49),
+                    ),
                     color: Colors.white,
                     tooltip: hidden ? 'Show amounts' : 'Hide amounts',
                     onPressed: () => setState(() => hidden = !hidden),
@@ -238,15 +241,15 @@ class _HomeState extends State<Home> {
                 child: Text(
                   amount(day.balance),
                   style: const TextStyle(
-                    fontSize: 42,
+                    fontSize: 44,
                     letterSpacing: -1.4,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 36),
               Text(
-                'Sample day   ·   ${sample[day.stage].time} IST',
+                'Demo    /       ${sample[day.stage].time} IST',
                 style: const TextStyle(color: Color(0xffd4e6ff), fontSize: 13),
               ),
             ],
@@ -283,8 +286,8 @@ class _HomeState extends State<Home> {
             value: (day.spent / day.budget).clamp(0, 1),
             minHeight: 7,
             borderRadius: BorderRadius.circular(5),
-            color: left < 0 ? const Color(0xffbd613e) : const Color(0xff2465f2),
-            backgroundColor: const Color(0xffdae5ff),
+            color: left < 0 ? const Color(0xffbd613e) : const Color(0xff7760df),
+            backgroundColor: const Color(0xffeeeafa),
           ),
         line('${amount(day.spent)} spent', 'of ${amount(day.budget)}'),
       ],
@@ -351,261 +354,409 @@ class _HomeState extends State<Home> {
     );
   }
 
+  static const icons = [
+    Icons.home_outlined,
+    Icons.receipt_long_outlined,
+    Icons.bar_chart_rounded,
+    Icons.nights_stay_outlined,
+  ];
+  Widget brand() => const Row(
+    children: [
+      Icon(Icons.landscape_rounded, color: jade, size: 33),
+      SizedBox(width: 6),
+      Text(
+        'kivo',
+        style: TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.w900,
+          letterSpacing: -1.6,
+        ),
+      ),
+    ],
+  );
+  Widget journal() => TextButton.icon(
+    onPressed: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const Journal()),
+    ),
+    icon: const Icon(Icons.lock_outline, size: 17),
+    label: const FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text('Open my journal'),
+    ),
+  );
+  Widget panel(Widget child) => Card(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 2, 18, 16),
+      child: child,
+    ),
+  );
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: ListView(
-            key: ValueKey(tab),
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.bolt_rounded, color: jade, size: 35),
-                  const Text(
-                    'kivo',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontStyle: FontStyle.italic,
-                      fontSize: 30,
-                      letterSpacing: -1.7,
-                      color: ink,
-                    ),
-                  ),
-                  Expanded(child:Align(alignment:Alignment.centerRight,child:TextButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const Journal()),
-                    ),
-                    icon: const Icon(Icons.lock_outline, size: 16),
-                    label: const FittedBox(fit:BoxFit.scaleDown,child:Text('Open my journal')),
-                  ))),
-                ],
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 1020;
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (tab == 0) ...[card(), const SizedBox(height: 16)],
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => edit(false),
+                icon: const Icon(Icons.add, size: 19),
+                label: const Text('Expense'),
               ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      tab == 0 ? 'Hi, Garvita' : titles[tab],
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.7,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xffe1eaff),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'DEMO',
-                      style: TextStyle(
-                        color: jade,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (tab == 0) ...[card()],
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => edit(false),
-                      icon: const Icon(Icons.add, size: 19),
-                      label: const Text('Expense'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => Banking(bank: bank, hidden: hidden),
-                        ),
-                      ),
-                      icon: const Icon(
-                        Icons.account_balance_outlined,
-                        size: 18,
-                      ),
-                      label: const Text('Banking'),
-                    ),
-                  ),
-                ],
-              ),
-              if (tab == 0) ...[
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-                    child: budget(),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => Banking(bank: bank, hidden: hidden),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Row(
+                icon: const Icon(Icons.account_balance_outlined, size: 18),
+                label: const Text('Banking'),
+              ),
+            ),
+          ],
+        ),
+
+        if (tab == 0) ...[
+          const SizedBox(height: 18),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+              child: budget(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              for (int i = 0; i < 4; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        backgroundColor: i == day.stage ? ink : Colors.white,
+                        foregroundColor: i == day.stage ? Colors.white : muted,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: () => setState(() => day.stage = i),
+                      child: FittedBox(
+                        child: Text(
+                          times[i],
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (tab < 2) ...[
+          title(tab == 0 ? 'Latest activity' : 'All activity'),
+          for (final e in day.entries.reversed.take(
+            tab == 0 ? 4 : day.entries.length,
+          ))
+            transaction(e),
+          if (tab == 1 && day.manual.isNotEmpty)
+            TextButton(
+              onPressed: () => setState(() => day.manual.removeLast()),
+              child: const Text('Undo last manual expense'),
+            ),
+        ],
+        if (tab == 2) ...[
+          title('Spending by category'),
+          budget(),
+          if (day.spent == 0) const Text('No spending yet.'),
+          for (final pair in day.categories.entries) ...[
+            line(pair.key, amount(pair.value)),
+            if (!hidden) LinearProgressIndicator(value: pair.value / day.spent),
+            const SizedBox(height: 14),
+          ],
+        ],
+        if (tab == 3) ...[
+          title('Morning briefing'),
+          line('After salary', amount(sample.first.paise)),
+          line('Planned spending', amount(day.budget)),
+          title(day.stage == 3 ? 'Evening recap' : 'Day so far'),
+          for (final e in day.entries.where((e) => e.paise < 0))
+            line(e.merchant, amount(-e.paise)),
+          const Divider(),
+          line('Total spent', amount(day.spent)),
+          line('Estimated balance', amount(day.balance)),
+          budget(),
+        ],
+      ],
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (wide)
+              Container(
+                width: 210,
+                color: Colors.white,
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 32,
+                  ),
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 14, bottom: 40),
+                      child: brand(),
+                    ),
                     for (int i = 0; i < 4; i++)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: i == day.stage
-                                  ? ink
-                                  : Colors.white,
-                              foregroundColor: i == day.stage
-                                  ? Colors.white
-                                  : muted,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          selected: i == tab,
+                          selectedTileColor: const Color(0xffefebff),
+                          leading: Icon(icons[i]),
+                          title: Text(
+                            titles[i],
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          onTap: () => setState(() => tab = i),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                    const Divider(),
+                    journal(),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: wide ? 1120 : 600),
+                  child: ListView(
+                    key: ValueKey(tab),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: wide ? 36 : 18,
+                      vertical: wide ? 38 : 12,
+                    ),
+                    children: [
+                      if (!wide)
+                        Row(
+                          children: [
+                            brand(),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: journal(),
                               ),
                             ),
-                            onPressed: () => setState(() => day.stage = i),
-                            child: FittedBox(
-                              child: Text(
-                                times[i],
-                                style: const TextStyle(fontSize: 12),
+                          ],
+                        ),
+                      SizedBox(height: wide ? 0 : 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              tab == 0 ? 'Hello, Garvita' : titles[tab],
+                              style: TextStyle(
+                                fontSize: wide ? 34 : 25,
+                                letterSpacing: -1,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                        ),
+                          const Chip(
+                            avatar: Icon(Icons.circle, size: 9, color: jade),
+                            label: Text('Demo', style: TextStyle(fontSize: 12)),
+                            side: BorderSide.none,
+                            backgroundColor: Color(0xffebe7fa),
+                          ),
+                        ],
                       ),
-                  ],
-                ),
-              ],
-              if (tab < 2) ...[
-                title(tab == 0 ? 'Latest activity' : 'All activity'),
-                for (final e in day.entries.reversed.take(
-                  tab == 0 ? 4 : day.entries.length,
-                ))
-                  transaction(e),
-                if (tab == 1 && day.manual.isNotEmpty)
-                  TextButton(
-                    onPressed: () => setState(() => day.manual.removeLast()),
-                    child: const Text('Undo last manual expense'),
+                      SizedBox(height: wide ? 26 : 14),
+                      if (wide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 11, child: summary),
+                            const SizedBox(width: 24),
+                            Expanded(flex: 10, child: panel(details)),
+                          ],
+                        )
+                      else ...[
+                        summary,
+                        const SizedBox(height: 16),
+                        panel(details),
+                      ],
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Demo purchases reset on reload. Save entries in your journal.',
+                        style: TextStyle(fontSize: 12, color: muted),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                   ),
-              ],
-              if (tab == 2) ...[
-                title('Spending by category'),
-                budget(),
-                if (day.spent == 0) const Text('No spending yet.'),
-                for (final pair in day.categories.entries) ...[
-                  line(pair.key, amount(pair.value)),
-                  if (!hidden)
-                    LinearProgressIndicator(value: pair.value / day.spent),
-                  const SizedBox(height: 14),
-                ],
-              ],
-              if (tab == 3) ...[
-                title('Morning briefing'),
-                line('After salary', amount(sample.first.paise)),
-                line('Planned spending', amount(day.budget)),
-                title(day.stage == 3 ? 'Evening recap' : 'Day so far'),
-                for (final e in day.entries.where((e) => e.paise < 0))
-                  line(e.merchant, amount(-e.paise)),
-                const Divider(),
-                line('Total spent', amount(day.spent)),
-                line('Estimated balance', amount(day.balance)),
-                budget(),
-              ],
-              const SizedBox(height: 15),
-              const Divider(),
-              const Text(
-                'Demo timeline · Sample purchases reset on reload. Use My journal to save entries.',
-                style: TextStyle(fontSize: 12, color: muted),
-              ),
-              if (tab != 0)
-                TextButton(
-                  onPressed: () => setState(() => hidden = !hidden),
-                  child: Text(hidden ? 'Show amounts' : 'Hide amounts'),
                 ),
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
-    ),
-    bottomNavigationBar: NavigationBar(
-      height: 70,
-      backgroundColor: Colors.white,
-      indicatorColor: const Color(0xffdeeaff),
-      selectedIndex: tab,
-      onDestinationSelected: (i) => setState(() => tab = i),
-      destinations: [
-        for (int i = 0; i < 4; i++)
-          NavigationDestination(
-            icon: Icon(
-              [
-                Icons.home_outlined,
-                Icons.receipt_long_outlined,
-                Icons.bar_chart_rounded,
-                Icons.nights_stay_outlined,
-              ][i],
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              height: 70,
+              backgroundColor: Colors.white,
+              indicatorColor: const Color(0xffebe6ff),
+              selectedIndex: tab,
+              onDestinationSelected: (i) => setState(() => tab = i),
+              destinations: [
+                for (int i = 0; i < 4; i++)
+                  NavigationDestination(
+                    icon: Icon(
+                      [
+                        Icons.home_outlined,
+                        Icons.receipt_long_outlined,
+                        Icons.bar_chart_rounded,
+                        Icons.nights_stay_outlined,
+                      ][i],
+                    ),
+                    label: titles[i],
+                  ),
+              ],
             ),
-            label: titles[i],
-          ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
-class Waves extends CustomPainter {
+class Vista extends CustomPainter {
+  final int stage;
+  Vista(this.stage);
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas c, Size size) {
     final w = size.width, h = size.height;
-    final base = Offset.zero & size;
-    canvas.drawRect(
-      base,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xff071835), Color(0xff123986), Color(0xff2159db)],
-          stops: [0, .65, 1],
-        ).createShader(base),
-    );
-    for (int i = 0; i < 5; i++) {
-      final x = w * (.86 + i * .11);
-      final p = Path()
-        ..moveTo(x, -2)
-        ..lineTo(x + w * .09, -2)
-        ..lineTo(x - w * .24, h + 2)
-        ..lineTo(x - w * .33, h + 2)
-        ..close();
-      canvas.drawPath(
-        p,
+    final sky = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color([0xff7979d9, 0xff548ad5, 0xff8667cc, 0xff302863][stage]),
+          Color([0xffffc7b1, 0xffa9e2ee, 0xffffa893, 0xffb17abc][stage]),
+          const Color(0xffffd399),
+        ],
+      ).createShader(Offset.zero & size);
+    c.drawRect(Offset.zero & size, sky);
+    final sun = Offset(w * .79, h * [.49, .34, .39, .27][stage]);
+    for (final radius in [44.0, 34.0, 25.0]) {
+      c.drawCircle(
+        sun,
+        radius,
         Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.bottomLeft,
-            end: Alignment.topRight,
-            colors: [
-              const Color(0x001550ff),
-              i == 1 ? const Color(0xa635e0fd) : const Color(0x664b91ff),
-            ],
-          ).createShader(p.getBounds()),
+          ..color = radius == 25
+              ? const Color(0xffffedca)
+              : const Color(0x20fff1d8),
       );
     }
-    final dot = Paint()..color = const Color(0x60a5defe);
-    for (int i = 0; i < 8; i++) {
-      for (int j = 0; j < 5; j++) {
-        canvas.drawCircle(Offset(w - 20 - i * 9, h - 17 - j * 9), 1, dot);
+    void ridge(int color, List<double> ys) {
+      final path = Path()..moveTo(0, h);
+      for (int i = 0; i < ys.length; i++) {
+        path.lineTo(w * i / (ys.length - 1), h * ys[i]);
       }
+      c.drawPath(
+        path
+          ..lineTo(w, h)
+          ..close(),
+        Paint()..color = Color(color),
+      );
     }
+
+    ridge(0xffa477ae, [
+      .25,
+      .38,
+      .34,
+      .42,
+      .51,
+      .5,
+      .53,
+      .48,
+      .56,
+      .46,
+      .49,
+      .55,
+      .43,
+      .39,
+      .31,
+    ]);
+    ridge(0xff725899, [
+      .51,
+      .47,
+      .5,
+      .62,
+      .58,
+      .63,
+      .55,
+      .62,
+      .68,
+      .61,
+      .62,
+      .54,
+      .51,
+      .42,
+    ]);
+    ridge(0xff473c79, [
+      .42,
+      .54,
+      .61,
+      .65,
+      .62,
+      .7,
+      .72,
+      .76,
+      .81,
+      .75,
+      .74,
+      .67,
+      .6,
+      .58,
+    ]);
+    ridge(0xff272554, [.6, .62, .75, .72, .81, .89, .92, .84, .78, .73]);
+    for (int i = 0; i < 45; i++) {
+      final x = w * (1 - i / 150),
+          y = h * (.76 + i / 230),
+          r = (8 + (i * 17) % 29) * (1 - i / 60);
+      c.drawPath(
+        Path()
+          ..moveTo(x, y - r)
+          ..lineTo(x - r * .24, y + 3)
+          ..lineTo(x + r * .24, y + 3)
+          ..close(),
+        Paint()..color = const Color(0xff272554),
+      );
+    }
+    c.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xff201e49), Color(0xbb302459), Color(0x00252351)],
+          stops: [0, .37, .76],
+        ).createShader(Offset.zero & size),
+    );
   }
 
   @override
-  bool shouldRepaint(Waves old) => false;
+  bool shouldRepaint(Vista old) => old.stage != stage;
 }

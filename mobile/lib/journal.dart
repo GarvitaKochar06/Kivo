@@ -17,7 +17,7 @@ import 'ledger.dart';
 import 'vault.dart';
 import 'insights.dart';
 import 'review.dart';
-import 'main.dart' show jade, ink, muted, paper, Waves;
+import 'main.dart' show jade, ink, muted, paper, Vista;
 
 class Journal extends StatefulWidget {
   final String? initialCsv;
@@ -643,7 +643,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
           ),
           clipBehavior: Clip.antiAlias,
           child: CustomPaint(
-            painter: Waves(),
+            painter: Vista(3),
             child: Padding(
               padding: const EdgeInsets.all(22),
               child: DefaultTextStyle(

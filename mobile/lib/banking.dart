@@ -109,7 +109,7 @@ class _BankingState extends State<Banking> {
                         children: [
                           Icon(
                             Icons.account_balance_outlined,
-                            color: Color(0xff215cf3),
+                            color: Color(0xff5945bd),
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -124,7 +124,7 @@ class _BankingState extends State<Banking> {
                           Text(
                             'DEMO',
                             style: TextStyle(
-                              color: Color(0xff215cf3),
+                              color: Color(0xff5945bd),
                               fontWeight: FontWeight.w800,
                               fontSize: 11,
                             ),

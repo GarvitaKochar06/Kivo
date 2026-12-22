@@ -4,6 +4,19 @@ import 'package:kivo/main.dart';
 import 'package:kivo/ledger.dart';
 
 void main() {
+  testWidgets('desktop overview and sidebar', (t) async {
+    t.view.physicalSize = const Size(1280, 860);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(const Kivo());
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(t.getTopLeft(find.text('Latest activity')).dx,
+        greaterThan(t.getTopLeft(find.text('Estimated balance')).dx));
+    await t.tap(find.text('Insights'));
+    await t.pumpAndSettle();
+    expect(find.text('Spending by category'), findsOneWidget);
+  });
   test('INR and exact paise', () {
     expect(inr(10000000), '₹1,00,000');
     expect(inr(-101), '−₹1.01');
