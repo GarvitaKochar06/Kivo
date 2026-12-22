@@ -1,0 +1,43 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
+import 'package:kivo/main.dart';
+import 'package:kivo/ledger.dart';
+
+void main() {
+  test('INR and exact paise', () {
+    expect(inr(10000000), '₹1,00,000');
+    expect(inr(-101), '−₹1.01');
+    expect(parseMoney('1.2'), 120);
+    expect(parseMoney('1.235'), isNull);
+    expect(parseMoney('-1'), isNull);
+  });
+  testWidgets('sample day and privacy', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await t.pumpWidget(const Kivo());
+    expect(find.text('₹99,100'), findsOneWidget);
+    await t.tap(find.text('Evening'));
+    await t.pumpAndSettle();
+    expect(find.text('₹97,900'), findsOneWidget);
+    expect(find.text('₹600 over'), findsOneWidget);
+    await t.tap(find.byTooltip('Hide amounts'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('₹'), findsNothing);
+    await t.tap(find.text('Recap'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('₹'), findsNothing);
+  });
+  testWidgets('manual expense', (t) async {
+    await t.pumpWidget(const Kivo());
+    await t.tap(find.text('Expense'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextFormField).first, 'Metro');
+    await t.enterText(find.byType(TextFormField).last, '32.25');
+    await t.ensureVisible(find.text('Save'));
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(find.text('₹99,067.75'), findsOneWidget);
+  });
+}

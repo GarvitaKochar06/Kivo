@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kivo | A day in rupees</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px 'Segoe UI',Arial,sans-serif;color:#103733;background:#e8eeea}button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:8px}button:hover{opacity:.8}main{margin:auto;background:#fbfaf6;max-width:500px;min-height:100dvh;padding:22px 22px 115px;box-shadow:0 0 50px #13372c12}header,.line,nav,.when,.tx{display:flex;align-items:center;justify-content:space-between;gap:10px}header strong{font-size:28px;letter-spacing:-1.5px}header span{color:#42655f;letter-spacing:1px;font-size:10px;font-weight:700;border:1px solid #c3d2cc;padding:5px 9px;border-radius:20px}h2{font-size:22px;letter-spacing:-.8px;margin:25px 0 15px}article{isolation:isolate;position:relative;overflow:hidden;color:white;background:linear-gradient(115deg,#073833,#115348);padding:19px 22px 24px;border-radius:20px}article svg{position:absolute;right:0;bottom:0;height:100%;width:100%;z-index:-1}article small{color:#cde7db}h1{font:clamp(33px,10vw,46px) Georgia,serif;letter-spacing:-1px;margin:5px 0 28px;overflow-wrap:anywhere}article button{color:white;font-size:13px;text-decoration:underline}small{font-size:13px;color:#5d726c}.bar{height:7px;background:#e0e7e2;border-radius:6px;overflow:hidden;margin:9px 0}.bar i{display:block;height:100%;background:#217766}.when{gap:4px;background:#ebefeb;padding:4px;border-radius:13px}.when button{flex:1;border-radius:10px;font-size:13px;padding:11px 2px}.when [aria-pressed=true],.cta{background:#103f38;color:white}.line{margin:9px 0;flex-wrap:wrap}.line button{padding:0;font-weight:600}.tx{padding:14px 0;border-bottom:1px solid #dfe6e1}.tx div{flex:1;overflow-wrap:anywhere}.tx small{display:block;margin-top:4px}.tx i{background:#f6e6cf;color:#18443d;display:grid;place-items:center;font:bold 20px Georgia;width:42px;height:42px;border-radius:13px}.tx strong{text-align:right;max-width:45%;overflow-wrap:anywhere}.tx:nth-of-type(2n) i{background:#d9ecd9}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(500px,100%);background:#fbfaf6;border-top:1px solid #dce3dc;padding:14px 15px 18px;gap:3px}nav button{color:#667872;font-size:13px;padding:6px}nav [aria-pressed=true]{font-weight:700;color:#064839;border-bottom:2px solid}.cta{padding:12px 22px;border-radius:22px;font-weight:600}nav .cta{font-size:23px;width:44px;height:44px;padding:0}dialog{color:#103733;border:0;width:min(90%,390px);border-radius:20px;background:#fffefa;padding:24px}dialog::backdrop{background:#10252388}input,select{width:100%;margin:6px 0 16px;padding:12px;border-radius:8px;border:1px solid #a6b4ae;background:white}p{line-height:1.5}footer{margin-top:28px;text-align:center}footer button{font-size:13px;text-decoration:underline}#status{color:#943628} [hidden]{display:none!important}
+</style>
+<main>
+<header><strong>kivo</strong><span>SAMPLE DAY &nbsp; / &nbsp; INR</span></header>
+<h2 id="greeting"></h2>
+<article><svg id="waves" viewBox="0 0 360 180" preserveAspectRatio="none"></svg><div class="line">Estimated balance<button id="mask">Hide amounts</button></div><h1 id="balance">—</h1><small id="time"></small></article>
+<div style="margin:22px 0"><div class="line"><button id="edit">Daily budget ✎</button><b id="left"></b></div><div class="bar" id="progress"><i id="fill"></i></div><small id="spent"></small></div>
+<div class="when" id="stages"></div>
+<div id="status" role="alert"></div><section id="body"></section>
+<footer><small id="source">Sample data only · No bank connected</small><br><button id="reset">Reset sample day</button></footer>
+<nav id="nav"></nav>
+</main>
+<dialog id="sheet"><form id="form"><h2 id="heading"></h2><p>Use sample amounts only. Changes clear on reload.</p>
+<div id="details"><label>Merchant<input id="shop" maxlength="40" required pattern=".*\S.*"></label><label>Category<select id="category"><option>Dining</option><option>Groceries</option><option>Shopping</option><option>Transport</option><option>Other</option></select></label></div>
+<label>Amount in rupees<input id="value" inputmode="decimal" required pattern="[0-9]{1,8}([.][0-9]{1,2})?" placeholder="0.00"></label>
+<div class="line"><button type="button" id="cancel">Cancel</button><button class="cta">Save</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+$('waves').innerHTML=Array.from({length:48},(_,i)=>'<path d="M'+(75+i*4)+' 200 Q'+(356-i*1.8)+' 130 '+(288+i)+' 60 T'+(234+i*3)+' -20" stroke="#abe7c6" opacity=".36" stroke-width=".7" fill="none"/>').join('')
+let stage=2,manual=[],budget=150000,tab='Home',hide=false,revision=0
+const samples=[['Salary','Income',10000000,8],['Coffee House','Dining',-25000,10],['Blinkit','Groceries',-65000,14],['Amazon','Shopping',-120000,18]]
+const times=['Morning','Coffee','Blinkit','Evening']
+function money(n){return hide?'••••':(n<0?'−':'')+'₹'+Math.floor(Math.abs(n)/100).toLocaleString('en-IN')+(n%100?'.'+String(Math.abs(n)%100).padStart(2,'0'):'')}
+function time(h){return h?(h%12||12)+':00 '+(h<12?'am':'pm'):'Manual'}
+function node(tag,text,parent,cls=''){let el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
+function row(a,b){const div=node('div','',$('body'),'line');node('span',a,div);node('b',b,div)}
+function buttons(id,labels,selected,action){$(id).replaceChildren();labels.forEach((name,i)=>{const b=node('button',name,$(id));if(name==='+'){b.className='cta';b.setAttribute('aria-label','Add expense')}else b.setAttribute('aria-pressed',name===selected);b.onclick=()=>action(i,name)})}
+async function render(){
+ const rev=++revision,entries=[...samples.slice(0,stage+1),...manual]
+ const expenses=entries.filter(e=>e[2]<0),gross=expenses.reduce((s,e)=>s-e[2],0)
+ const groups={}
+ for(const e of expenses)groups[e[1]]=(groups[e[1]]||0)-e[2]
+ let result={estimated_paise:10000000-gross,remaining_budget_paise:budget-gross,gross_expenses_paise:gross,categories_paise:groups}
+ $('status').textContent=''
+ if(location.protocol!=='file:'){
+ try{
+ const res=await fetch('/demo/summary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day:'2026-04-01',opening_paise:0,budget_paise:budget,entries:entries.map(([,category,n,h],i)=>({reference:String(i),category,paise:Math.abs(n),kind:n>0?'income':'expense',timestamp:'2026-04-01T'+String(h||20).padStart(2,'0')+':00:00+05:30'}))}),signal:AbortSignal.timeout(3000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ if(rev!==revision)return
+ result=data
+ }catch{if(rev!==revision)return;$('status').textContent='Offline · Calculated on this device.'}}
+ const left=result.remaining_budget_paise
+ $('greeting').textContent='Good '+(stage<2?'morning':stage===2?'afternoon':'evening')+', Garvita'
+ $('mask').textContent=hide?'Show amounts':'Hide amounts'
+ $('balance').textContent=money(result.estimated_paise)
+ $('time').textContent='Demo account   ·   '+time(samples[stage][3])+' IST'
+ $('left').textContent=money(Math.abs(left))+(left<0?' over':' left')
+ $('spent').textContent=money(result.gross_expenses_paise)+' spent of '+money(budget)
+ $('progress').hidden=hide
+ $('fill').style.width=Math.min(100,gross*100/budget)+'%'
+ $('fill').style.background=left<0?'#ac4b2a':'#217766'
+ buttons('stages',times,times[stage],i=>{stage=i;render()})
+ buttons('nav',['Home','Activity','+','Insights','Recap'],tab,(_,name)=>{if(name==='+')return openForm(false);tab=name;render();window.scrollTo(0,0)})
+ const body=$('body');body.replaceChildren()
+ if(tab==='Insights'){
+ node('h2','Spending by category',body)
+ if(!gross)node('p','No expenses so far.',body)
+ for(const [k,n] of Object.entries(result.categories_paise)){row(k,money(n));if(!hide)node('i','',node('div','',body,'bar')).style.width=n*100/gross+'%'}
+ }else if(tab==='Recap'){
+ node('h2','Morning briefing',body);row('After salary',money(10000000));row('Planned spending',money(budget))
+ node('h2',stage===3?'Evening recap':'Day so far',body);for(const [m,,n] of expenses)row(m,money(-n))
+ row('Total expenses',money(gross));row('Estimated balance',money(result.estimated_paise))
+ }else{
+ node('h2',tab==='Home'?'Latest activity':'All activity',body)
+ for(const [m,c,n,h] of entries.reverse().slice(0,tab==='Home'?4:undefined)){
+ let div=node('div','',body,'tx');node('i',n>0?'↙':m[0].toUpperCase(),div);let mid=node('div','',div);node('b',m,mid);node('small',c+' · '+time(h),mid);node('strong',(n>0&&!hide?'+':'')+money(n),div)}
+ }
+ if(manual.length){node('p','Manual entries apply to every stage of this sample day.',body);node('button','Undo last manual expense',body).onclick=()=>{manual.pop();render()}}
+}
+function openForm(edit){$('form').reset();$('value').setCustomValidity('');$('heading').textContent=edit?'Set daily budget':'Add demo expense';$('details').hidden=edit;$('shop').disabled=edit;$('sheet').showModal()}
+$('form').onsubmit=e=>{e.preventDefault();let [a,b='']=$('value').value.split('.');let n=Number(a)*100+Number(b.padEnd(2,'0'));if(!n){$('value').setCustomValidity('Enter a positive amount');$('value').reportValidity();return}if($('details').hidden)budget=n;else manual.push([$('shop').value.trim(),$('category').value,-n]);$('sheet').close();render()}
+$('value').oninput=()=>$('value').setCustomValidity('')
+$('cancel').onclick=()=>$('sheet').close()
+$('edit').onclick=()=>openForm(true)
+$('mask').onclick=()=>{hide=!hide;render()}
+$('reset').onclick=()=>{manual=[];stage=2;budget=150000;tab='Home';render()}
+render()
+</script></html>
