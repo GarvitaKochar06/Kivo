@@ -67,34 +67,20 @@ class Crest extends CustomPainter {
         const Rect.fromLTWH(0, 0, 100, 100),
         const Radius.circular(24),
       ),
-      Paint()..color = const Color(0xff431c31),
+      Paint()..color = const Color(0xff521d35),
     );
-    c.drawPath(
-      Path()
-        ..moveTo(77, 21)
-        ..lineTo(45, 21)
-        ..cubicTo(20, 21, 15, 50, 40, 55)
-        ..lineTo(54, 58)
-        ..lineTo(64, 48)
-        ..lineTo(43, 43)
-        ..cubicTo(36, 41, 38, 33, 46, 33)
-        ..lineTo(65, 33)
-        ..close(),
-      Paint()..color = const Color(0xffffe5ad),
-    );
-    c.drawPath(
-      Path()
-        ..moveTo(23, 79)
-        ..lineTo(55, 79)
-        ..cubicTo(80, 79, 85, 50, 60, 45)
-        ..lineTo(46, 42)
-        ..lineTo(36, 52)
-        ..lineTo(57, 57)
-        ..cubicTo(64, 59, 62, 67, 54, 67)
-        ..lineTo(35, 67)
-        ..close(),
-      Paint()..color = const Color(0xffe3a85f),
-    );
+    final slip = Path()
+      ..moveTo(22, 57)
+      ..lineTo(22, 43)
+      ..cubicTo(22, 30, 31, 22, 44, 22)
+      ..lineTo(78, 22)
+      ..cubicTo(78, 30, 73, 36, 66, 39)
+      ..close();
+    final paper = Paint()..color = const Color(0xfffff8eb);
+    c.drawPath(slip, paper);
+    c.translate(100, 100);
+    c.scale(-1, -1);
+    c.drawPath(slip, paper);
   }
 
   @override
