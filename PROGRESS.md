@@ -33,3 +33,7 @@ GitHub Actions run 51119259641 passed the demo API, Dart, widget and Android com
 ## Banking preview
 
 Implemented demo consent, incremental purchases, disconnect and reviewed Flutter CSV imports. Added a synthetic statement and narrow-screen regression tests. Physical device checks remain pending.
+
+## Planning and ML
+
+Added recorded monthly net, encrypted monthly goals, repeat purchase and recurring charge review, refunds, purchase planning, keyword queries, receipt drafts, bill splitting and on-device inference. Run 51145356608 built the OCR preview. Verified the 93-row synthetic CSV, repeated import, recurring charge candidates, forecast and anomaly with Dart. Device OCR and notifications need hardware validation.

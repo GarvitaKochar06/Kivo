@@ -1,6 +1,6 @@
 # Product brief
 
-The current Kivo design uses navy, electric blue and cyan. Jade Reserve was the initial concept. Keep amounts legible and styling consistent. Explain work in Hinglish and write technical files in English.
+The current Kivo design uses graphite, burgundy, ivory and champagne gold. Jade Reserve was the initial concept. Keep amounts legible and styling consistent. Explain work in Hinglish and write technical files in English.
 
 Build an Android-first AI/ML portfolio app for Indian users. Morning balance and spending allowance, purchase-by-purchase updates, evening recap. INR in paise, Indian grouping, Asia/Kolkata. Keep estimates, bank-confirmed values and pending transactions distinct.
 

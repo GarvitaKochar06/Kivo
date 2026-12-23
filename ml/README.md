@@ -17,3 +17,11 @@ The report generates 12 synthetic 168-day histories with seed 41017. Each week t
 A category-specific quartile rule compares purchases with at least five earlier observations. The same synthetic test detected 40 of 50 injected spikes with zero false positives among 1,407 ordinary examples. This is a deterministic heuristic on a simple generator. It does not establish fraud detection capability.
 
 The report and the app import the same Dart implementation in [insights.dart](../mobile/lib/insights.dart). No user data enters the report.
+
+## Forecast and review experiments
+
+Run python ml/train.py from the repository root with Python 3. No external packages are needed. It writes models.json, lab.html and mobile/lib/weights.dart. Open lab.html locally. This is a separate evaluation from the original report above.
+
+With seed 914, linear regression fits 2,400 independent five-week sequences using four past weekly amounts scaled by INR 10,000. On 800 new synthetic sequences MAE was INR 937.09 versus 1,314.62 for the mean and 1,398.01 for the last week. Predictions are clipped at zero. The app requires expenses on at least 14 of 28 days and activity in the first week.
+
+Logistic regression fits 4,000 simulated purchases using log amount relative to the preceding 12 category purchases and a merchant novelty flag. In the app, novelty uses the 28-day lookback. The synthetic generator models novelty directly and injects larger purchases. At 0.5 on 1,600 held-out draws the model produced 65 true positives, 24 false positives and 41 misses. Precision rose from 49.7% to 73.0% versus a 3x median rule while recall fell from 70.8% to 61.3%. Synthetic performance cannot establish real-world accuracy. Neither model authorizes payments or detects fraud.

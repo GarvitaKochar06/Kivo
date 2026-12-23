@@ -18,3 +18,7 @@ CSV import accepts only the sample format. Never paste private bank statements. 
 ## Banking preview
 
 Use synthetic statements only. Never commit financial exports. Provider onboarding and separate user consent are required before live access.
+
+## Receipt preview
+
+Use synthetic images only. The Android document picker grants access to a selected image. Bundled ML Kit runs recognition on the device. Draft details require confirmation before journal storage. Backups contain goals and entries. Avoid sharing backups, screenshots and passphrases.

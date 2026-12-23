@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kivo · Model lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f3ee;color:#241f26;max-width:1180px;font:16px/1.55 system-ui;padding:4vw}header{border-radius:22px;background:linear-gradient(115deg,#19191f,#632739);padding:32px;color:white}header b{color:#efce92;letter-spacing:3px;font-size:13px}h1{font-size:clamp(24px,4vw,42px);letter-spacing:-1.5px;line-height:1.1}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}section{background:white;border-radius:20px;padding:24px;border:1px solid #e7dfd6}h2{font-size:21px;margin:0}small,p{font-size:14px;color:#675d61}label{display:block;margin:13px 0}input{accent-color:#792f48}input[type=range]{width:100%}output{float:right;font-variant-numeric:tabular-nums}strong{font-size:24px;color:#792f48}article{background:#f8f4ef;padding:16px;border-radius:12px;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid #ede5dd;padding:10px 0}th:first-child,td:first-child{text-align:left}a{color:#792f48}
+</style>
+<header><b>KIVO &nbsp; / &nbsp; MODEL LAB</b><h1>Where could spending go next?</h1>Interactive experiments with synthetic INR data. All calculations run locally.</header>
+<main><section><h2>Weekly forecast</h2><p>Change the four previous weekly totals to compare next week's estimates.</p>
+<div id="historyInputs"></div><article>Regression estimate<br><strong id="prediction"></strong><br><span id="average"></span></article>
+<h3>Test set · 800 independent histories</h3><table id="errors"><tr><th>Method</th><th>Mean absolute error</th></tr></table><p>Lower error is better. The generator includes trends, irregular spending and optional periodic bills.</p></section>
+<section><h2>Purchase review</h2><p>Compare a hypothetical charge with the median of 12 previous purchases in the category.</p>
+<label>Typical purchase <output id="typical"></output><input id="baseline" type="range" min="50" max="5000" value="350" step="50"></label>
+<label>New purchase <output id="current"></output><input id="charge" type="range" min="50" max="20000" value="1800" step="50"></label>
+<label><input type="checkbox" id="fresh" checked> Unfamiliar merchant</label>
+<article>Logistic model<br><strong id="decision"></strong><br><span id="score"></span></article>
+<h3>Test set · 1,600 synthetic purchases</h3><table id="flags"><tr><th>Method</th><th>Precision</th><th>Recall</th></tr></table><p id="misses"></p><p>Review flags are experimental. The score is not a probability of fraud.</p></section></main>
+<small>Training seed 914 · 2,400 histories and 4,000 charges. Independent draws from the same simulation. Performance on real statements is unknown. <a href="report.html">Category evaluation</a></small>
+<script>
+const model=/*MODEL*/, el=id=>document.getElementById(id), money=v=>'₹'+v.toLocaleString('en-IN',{maximumFractionDigits:2});
+for(let i=0;i<4;i++)el('historyInputs').insertAdjacentHTML('beforeend','<label>Week '+(i+1)+'<output id="v'+i+'"></output><input id="w'+i+'" type="range" min="0" max="15000" step="50" value="'+[2000,1800,2350,2700][i]+'"></label>');
+for(const [k,v] of Object.entries(model.metrics['Weekly spend MAE, INR']))el('errors').insertAdjacentHTML('beforeend','<tr><td>'+k+'</td><td>'+money(v)+'</td></tr>');
+for(const k of ['Three times typical','Logistic regression']){
+ const v=model.metrics[k];el('flags').insertAdjacentHTML('beforeend','<tr><td>'+k+'</td><td>'+(100*v.precision).toFixed(1)+'%</td><td>'+(100*v.recall).toFixed(1)+'%</td></tr>');
+ if(k==='Logistic regression')el('misses').textContent='Model results at threshold 0.50 · '+v.TP+' true flags, '+v.FP+' false alarms and '+v.FN+' missed cases.';
+}
+function update(){
+ let forecast=model.weekly_weights[0]*10000,avg=0;
+ for(let i=0;i<4;i++){const n=+el('w'+i).value;el('v'+i).textContent=money(n);forecast+=n*model.weekly_weights[i+1];avg+=n/4}
+ el('prediction').textContent=money(Math.max(0,forecast));el('average').textContent='Four-week mean · '+money(avg);
+ let a=+el('baseline').value,b=+el('charge').value;
+ el('typical').textContent=money(a);el('current').textContent=money(b);
+ const [bias,x,y]=model.review_weights,z=bias+x*Math.log(b/a)+y*Number(el('fresh').checked);
+ el('decision').textContent=z>=0?'Check this purchase':'Below review threshold';
+ el('score').textContent='Model score · '+(1/(1+Math.exp(-z))).toFixed(3);
+}
+document.addEventListener('input',update);update();
+</script></html>

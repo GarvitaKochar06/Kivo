@@ -1,0 +1,94 @@
+reference,date,time,merchant,amount
+lab001,2026-03-01,08:00,Salary,100000
+lab002,2026-03-01,10:15,Coffee House,-165
+lab003,2026-03-01,17:45,Blinkit,-450
+lab004,2026-03-02,10:15,Coffee House,-178
+lab005,2026-03-02,20:00,Delhi Metro,-120
+lab006,2026-03-03,10:15,Coffee House,-191
+lab007,2026-03-04,10:15,Coffee House,-204
+lab008,2026-03-05,09:00,Jio Fiber,-899
+lab009,2026-03-05,10:15,Coffee House,-217
+lab010,2026-03-05,17:45,Blinkit,-474
+lab011,2026-03-06,10:15,Coffee House,-230
+lab012,2026-03-07,10:15,Coffee House,-243
+lab013,2026-03-08,10:15,Coffee House,-171
+lab014,2026-03-09,10:15,Coffee House,-184
+lab015,2026-03-09,17:45,Blinkit,-498
+lab016,2026-03-09,20:00,Delhi Metro,-120
+lab017,2026-03-10,10:15,Coffee House,-197
+lab018,2026-03-11,10:15,Coffee House,-210
+lab019,2026-03-12,10:15,Coffee House,-223
+lab020,2026-03-13,10:15,Coffee House,-236
+lab021,2026-03-13,17:45,Blinkit,-522
+lab022,2026-03-14,10:15,Coffee House,-249
+lab023,2026-03-15,10:15,Coffee House,-177
+lab024,2026-03-16,10:15,Coffee House,-190
+lab025,2026-03-16,20:00,Delhi Metro,-120
+lab026,2026-03-16,15:30,Amazon,-1200
+lab027,2026-03-17,10:15,Coffee House,-203
+lab028,2026-03-17,17:45,Blinkit,-546
+lab029,2026-03-18,10:15,Coffee House,-216
+lab030,2026-03-19,10:15,Coffee House,-229
+lab031,2026-03-20,10:15,Coffee House,-242
+lab032,2026-03-21,10:15,Coffee House,-170
+lab033,2026-03-21,17:45,Blinkit,-570
+lab034,2026-03-22,10:15,Coffee House,-183
+lab035,2026-03-23,10:15,Coffee House,-196
+lab036,2026-03-23,20:00,Delhi Metro,-120
+lab037,2026-03-24,10:15,Coffee House,-209
+lab038,2026-03-25,10:15,Coffee House,-222
+lab039,2026-03-25,17:45,Blinkit,-594
+lab040,2026-03-26,10:15,Coffee House,-235
+lab041,2026-03-27,10:15,Coffee House,-248
+lab042,2026-03-28,10:15,Coffee House,-176
+lab043,2026-03-29,10:15,Coffee House,-189
+lab044,2026-03-29,17:45,Blinkit,-618
+lab045,2026-03-30,10:15,Coffee House,-202
+lab046,2026-03-30,20:00,Delhi Metro,-120
+lab047,2026-03-31,10:15,Coffee House,-215
+lab048,2026-04-01,08:00,Salary,100000
+lab049,2026-04-01,10:15,Coffee House,-228
+lab050,2026-04-02,10:15,Coffee House,-241
+lab051,2026-04-02,17:45,Blinkit,-642
+lab052,2026-04-03,10:15,Coffee House,-169
+lab053,2026-04-04,10:15,Coffee House,-182
+lab054,2026-04-05,09:00,Jio Fiber,-899
+lab055,2026-04-05,10:15,Coffee House,-195
+lab056,2026-04-06,10:15,Coffee House,-208
+lab057,2026-04-06,17:45,Blinkit,-666
+lab058,2026-04-06,20:00,Delhi Metro,-120
+lab059,2026-04-07,10:15,Coffee House,-221
+lab060,2026-04-08,10:15,Coffee House,-234
+lab061,2026-04-09,10:15,Coffee House,-247
+lab062,2026-04-10,10:15,Coffee House,-175
+lab063,2026-04-10,17:45,Blinkit,-690
+lab064,2026-04-11,10:15,Coffee House,-188
+lab065,2026-04-12,10:15,Coffee House,-201
+lab066,2026-04-13,10:15,Coffee House,-214
+lab067,2026-04-13,20:00,Delhi Metro,-120
+lab068,2026-04-14,10:15,Coffee House,-227
+lab069,2026-04-14,17:45,Blinkit,-714
+lab070,2026-04-15,10:15,Coffee House,-240
+lab071,2026-04-16,10:15,Coffee House,-168
+lab072,2026-04-16,15:30,Amazon,-1200
+lab073,2026-04-17,10:15,Coffee House,-181
+lab074,2026-04-18,10:15,Coffee House,-194
+lab075,2026-04-18,17:45,Blinkit,-738
+lab076,2026-04-19,10:15,Coffee House,-207
+lab077,2026-04-20,10:15,Coffee House,-220
+lab078,2026-04-20,20:00,Delhi Metro,-120
+lab079,2026-04-21,10:15,Coffee House,-233
+lab080,2026-04-22,10:15,Coffee House,-246
+lab081,2026-04-22,17:45,Blinkit,-762
+lab082,2026-04-23,10:15,Coffee House,-174
+lab083,2026-04-24,10:15,Coffee House,-187
+lab084,2026-04-24,17:30,Amazon,1200
+lab085,2026-04-25,10:15,Coffee House,-200
+lab086,2026-04-26,10:15,Coffee House,-213
+lab087,2026-04-26,17:45,Blinkit,-786
+lab088,2026-04-27,10:15,Coffee House,-226
+lab089,2026-04-27,20:00,Delhi Metro,-120
+lab090,2026-04-28,10:15,Coffee House,-239
+lab091,2026-04-29,10:15,Coffee House,-1850
+lab092,2026-04-30,10:15,Coffee House,-180
+lab093,2026-04-30,17:45,Blinkit,-810
