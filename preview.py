@@ -3,6 +3,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from functools import partial
 
+class PreviewHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
+
 if __name__ == "__main__":
     base = Path(__file__).resolve().parent
     root = base / "mobile" / "build" / "web"
@@ -12,7 +18,7 @@ if __name__ == "__main__":
         raise SystemExit("Build the Flutter web app first. See SETUP.md.")
     try:
         server = ThreadingHTTPServer(("127.0.0.1", 3106),
-                                     partial(SimpleHTTPRequestHandler, directory=str(root)))
+                                     partial(PreviewHandler, directory=str(root)))
     except OSError:
         raise SystemExit("Port 3106 unavailable. Check whether the preview is already running.")
     with server:
