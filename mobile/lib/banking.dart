@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/material.dart';
 
 import 'journal.dart';
@@ -44,14 +45,16 @@ class _BankingState extends State<Banking> {
   bool busy = false;
   String error = '';
   String money(int n) => widget.hidden ? '••••' : inr(n);
-  Future<void> load({bool example = false}) async {
+  Future<void> load({bool example = false, bool history = false}) async {
     if (busy) return;
     setState(() {
       busy = true;
       error = '';
     });
     try {
-      final content = example
+      final content = history
+          ? await rootBundle.loadString("assets/forecast-sample.csv")
+          : example
           ? statementExample
           : await LocalStore().pickFile(csv: true);
       if (!mounted || content == null) return;
@@ -216,6 +219,15 @@ class _BankingState extends State<Banking> {
                 onPressed: busy ? null : () => load(example: true),
                 child: const Text('Try a sample statement'),
               ),
+              OutlinedButton.icon(
+                onPressed: busy ? null : () => load(history: true),
+                icon: const Icon(Icons.date_range_outlined),
+                label: const Text('Try 61 days of entries'),
+              ),
+              const Text(
+                '93 synthetic entries through 30 April 2026. Use an empty test journal. After import, open 7-day spending for the forecast.',
+              ),
+
               if (error.isNotEmpty)
                 Text(error, style: const TextStyle(color: Colors.red)),
               const ExpansionTile(

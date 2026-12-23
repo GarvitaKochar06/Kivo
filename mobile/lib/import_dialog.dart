@@ -65,7 +65,7 @@ class _ImportDialogState extends State<ImportDialog> {
             children: [
               if (current == null) ...[
                 const Text(
-                  'Sample rows only. Use signed amounts or separate Debit and Credit columns. Missing times use midnight IST. Exclude transfers and refunds.',
+                  'Sample rows only. Use signed amounts or separate Debit and Credit columns. Missing times use midnight IST. Exclude transfers. Credits start as income. Edit refunds after import.',
                 ),
                 TextButton.icon(
                   icon: const Icon(Icons.table_rows_outlined),

@@ -1,3 +1,4 @@
+import 'merge.dart';
 import 'receipt.dart';
 
 import 'dart:async';
@@ -33,7 +34,7 @@ class Journal extends StatefulWidget {
 class _JournalState extends State<Journal> with WidgetsBindingObserver {
   final store = LocalStore();
   static const slot = 'kivo.journal.v1';
-  String? saved;
+  String? saved, pendingBackup;
   Vault? vault;
   Book book = Book.empty();
   bool busy = true, hidden = false, failed = false;
@@ -102,6 +103,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
 
   void lock() {
     generation++;
+    pendingBackup = null;
     pass.clear();
     confirm.clear();
     setState(() {
@@ -150,7 +152,14 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         );
     } finally {
       if (mounted) setState(() => busy = false);
-      if (mounted &&
+      if (mounted && vault != null && pendingBackup != null) {
+        final source = pendingBackup!;
+        pendingBackup = null;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && vault != null && generation == epoch)
+            reviewBackup(source);
+        });
+      } else if (mounted &&
           vault != null &&
           (widget.initialCsv != null || widget.receipt != null) &&
           !importAttempted) {
@@ -423,6 +432,111 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  Future<void> chooseBackup() async {
+    if (busy || vault != null) return;
+    pass.clear();
+    confirm.clear();
+    setState(() {
+      pendingBackup = null;
+      error = '';
+    });
+    try {
+      final text = await store.pickFile();
+      if (!mounted || text == null || vault != null) return;
+      Backup.validate(text);
+      setState(() => pendingBackup = text);
+    } catch (_) {
+      if (mounted)
+        setState(() => error = 'Select a valid encrypted .kivo backup.');
+    }
+  }
+
+  Future<void> reviewBackup(String source) async {
+    final epoch = generation;
+    final password = await showDialog<String>(
+      context: context,
+      builder: (_) => const CredentialDialog(action: 'Verify backup'),
+    );
+    if (!mounted || password == null || epoch != generation) return;
+    setState(() => busy = true);
+    try {
+      final other = await Backup.read(source, password);
+      if (!mounted || epoch != generation) return;
+      final preview = MergePreview(book, other);
+      final skip = <String>{};
+      final accept = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, update) => AlertDialog(
+            title: const Text('Backup verified'),
+            content: SizedBox(
+              width: 450,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  Text(
+                    '${preview.unchanged} identical · ${preview.conflicts.length} conflicts. Local copies stay unchanged.',
+                  ),
+                  for (final conflict in preview.conflicts.take(5))
+                    Text(conflict),
+                  const Divider(),
+                  Text(
+                    '${preview.additions.length} new entries, ${preview.budgets.length} new budgets and ${preview.goals.length} new targets.',
+                  ),
+                  const Text(
+                    'Review before merging. Older backups can bring back deleted entries. Different IDs can describe the same purchase.',
+                  ),
+                  for (final item in preview.additions)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: !skip.contains(item.id),
+                      onChanged: (v) => update(() {
+                        if (v == true) {
+                          skip.remove(item.id);
+                        } else {
+                          skip.add(item.id);
+                        }
+                      }),
+                      title: Text(item.name),
+                      subtitle: Text('${item.day} · ${inr(item.amount)}'),
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
+              if (preview.count > skip.length)
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text('Merge ${preview.count - skip.length}'),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || epoch != generation || accept != true) return;
+      final next = preview.apply(skip);
+      Backup.checkBook(next);
+      await persist(vault!, next);
+      if (mounted && generation == epoch) {
+        setState(() => book = next);
+        alertUser(
+          'Merge saved locally. Export a new backup to update your other device.',
+        );
+      }
+    } catch (_) {
+      if (mounted && generation == epoch)
+        alertUser(
+          'Could not verify or merge. Check the backup, passphrase and local storage.',
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> restore() async {
     if (saved != null || busy) return;
     pass.clear();
@@ -508,7 +622,10 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       try {
         final encrypted = saved!;
         if (encrypted.length > Backup.limit) throw const FormatException();
-        await store.exportFile(encrypted, 'Kivo-$today.kivo');
+        await store.exportFile(
+          encrypted,
+          'Kivo-$today-${DateTime.now().millisecondsSinceEpoch}.kivo',
+        );
       } catch (_) {
         alertUser('Could not export the backup.');
       }
@@ -617,6 +734,29 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
               : 'Unlock',
         ),
       ),
+      if (saved != null &&
+          !failed &&
+          widget.initialCsv == null &&
+          widget.receipt == null) ...[
+        if (pendingBackup != null)
+          const Text(
+            'File selected. Unlock this journal first, then verify the backup passphrase.',
+          ),
+        OutlinedButton.icon(
+          onPressed: busy
+              ? null
+              : pendingBackup == null
+              ? chooseBackup
+              : () => setState(() => pendingBackup = null),
+          icon: const Icon(Icons.cloud_download_outlined),
+          label: Text(
+            pendingBackup == null ? 'Verify or merge backup' : 'Cancel merge',
+          ),
+        ),
+        const Text(
+          'Choose an encrypted .kivo file from device storage or an available cloud drive. Sync is manual.',
+        ),
+      ],
       if (saved == null && !failed)
         OutlinedButton.icon(
           onPressed: busy ? null : restore,
