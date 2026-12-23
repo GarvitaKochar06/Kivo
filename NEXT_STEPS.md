@@ -9,3 +9,7 @@
 ## Remaining checks
 
 Use the current GitHub build and a synthetic receipt to test Android photo selection, editing, cancellation and lock behavior. Check goal backup restore and reminder delivery. Cloud sync, multi-user budgets, notification ingestion and live banking remain outside the offline demo. Do not collect real financial data.
+
+## Android 1.1
+
+Follow ANDROID_TEST.md on a device. Check cloud provider availability, merge cancellation, backup verification, notifications and OCR. Automatic cloud account synchronization and live bank feeds are not configured.

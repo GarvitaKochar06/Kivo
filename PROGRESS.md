@@ -37,3 +37,7 @@ Implemented demo consent, incremental purchases, disconnect and reviewed Flutter
 ## Planning and ML
 
 Added recorded monthly net, encrypted monthly goals, repeat purchase and recurring charge review, refunds, purchase planning, keyword queries, receipt drafts, bill splitting and on-device inference. Run 51145356608 built the OCR preview. Verified the 93-row synthetic CSV, repeated import, recurring charge candidates, forecast and anomaly with Dart. Device OCR and notifications need hardware validation.
+
+## Android 1.1
+
+Verified two encrypted synthetic journals with distinct test passphrases. Merged 92 missing rows and retained a conflicting local budget. Repeated merge added zero records. The 61-day example ships in the app.

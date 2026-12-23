@@ -8,6 +8,10 @@ A Flutter prototype for tracking a day of expenses in Indian rupees. Run the sam
 
 Open [the HTML demo](design/demo.html) locally in a browser or run the Flutter build. Follow Morning → Coffee → Blinkit → Evening. Starting from a ₹1,00,000 salary, the three purchases leave ₹97,900. Change the daily limit or add a test purchase. This walkthrough resets on reload.
 
+## Android 1.1
+
+[Phone test checklist and encrypted file transfer](ANDROID_TEST.md). Banking includes the optional 61-day synthetic history. No separate download is required. Use the lock screen to verify or merge encrypted backup files.
+
 ## Banking in Flutter
 
 Open Banking and allow the demo account for this session. Sync one purchase at a time, then disconnect to clear the simulated feed. No real account is linked.
