@@ -1,4 +1,5 @@
 import 'receipt.dart';
+import 'lab.dart';
 
 import 'dart:ui' show FontFeature;
 
@@ -1073,6 +1074,10 @@ class _HomeState extends State<Home> {
                           const SizedBox(height: 16),
                           forecast(),
                         ],
+                      ],
+                      if (!hidden && tab == 2) ...[
+                        const SizedBox(height: 18),
+                        const Lab(),
                       ],
                       if (!hidden && (tab == 0 || tab == 2)) plan(),
                       const SizedBox(height: 16),

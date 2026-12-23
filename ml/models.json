@@ -1,0 +1,38 @@
+{
+  "seed": 914,
+  "weekly_weights": [
+    0.032886299472698347,
+    0.4748789465213757,
+    -0.12607713461590841,
+    0.2034764051870443,
+    0.5515241138942167
+  ],
+  "review_weights": [
+    -5.85741621063909,
+    3.3206064915376334,
+    2.1699050766980785
+  ],
+  "metrics": {
+    "Weekly spend MAE, INR": {
+      "Four-week mean": 1314.62,
+      "Last week": 1398.01,
+      "Linear regression": 937.09
+    },
+    "Three times typical": {
+      "precision": 0.497,
+      "recall": 0.708,
+      "TP": 75,
+      "FP": 76,
+      "FN": 31,
+      "TN": 1418
+    },
+    "Logistic regression": {
+      "precision": 0.73,
+      "recall": 0.613,
+      "TP": 65,
+      "FP": 24,
+      "FN": 41,
+      "TN": 1470
+    }
+  }
+}

@@ -29,7 +29,7 @@ class WeekReview extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 16),
       decoration: BoxDecoration(
-        color: const Color(0xffeaf0ff),
+        color: const Color(0xfff3e9e4),
         borderRadius: BorderRadius.circular(20),
       ),
       child: ExpansionTile(
@@ -59,10 +59,10 @@ class WeekReview extends StatelessWidget {
                             height: 3 + 69.0 * data.totals[21 + i] / peak,
                             decoration: BoxDecoration(
                               color: data.totals[21 + i] == 0
-                                  ? const Color(0xffccd9f9)
+                                  ? const Color(0xffe5d8d1)
                                   : i == 6
-                                  ? const Color(0xff2257ed)
-                                  : const Color(0xff7c9fff),
+                                  ? const Color(0xff792f48)
+                                  : const Color(0xffbf9658),
                               borderRadius: BorderRadius.circular(5),
                             ),
                           ),
@@ -103,6 +103,18 @@ class WeekReview extends StatelessWidget {
             const Text('Compared with earlier entries in the same category.'),
             const SizedBox(height: 12),
           ],
+          if (!hidden && data.flagged.isNotEmpty) ...[
+            const Text(
+              'Model review',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            for (final e in data.flagged.reversed.take(4))
+              Text('${e.name} · ${cash(-e.amount)}'),
+            const Text(
+              'Unusual size or unfamiliar merchant relative to recent entries. These are suggestions to check, not fraud decisions.',
+            ),
+            const SizedBox(height: 12),
+          ],
           const Text(
             'Next 7 days',
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -112,6 +124,16 @@ class WeekReview extends StatelessWidget {
                 ? 'Add expenses on at least 14 days across four weeks for a spending estimate.'
                 : '${cash(data.nextWeek!)} estimated spending based on your four-week average. Missing days count as zero.',
           ),
+          if (!hidden && data.modelWeek != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Regression estimate · ${cash(data.modelWeek!)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const Text(
+              'Both experimental models were trained on synthetic data. Missing entries can distort results.',
+            ),
+          ],
         ],
       ),
     );

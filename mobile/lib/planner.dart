@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'book.dart';
 import 'month.dart';
+import 'lab.dart';
 import 'ledger.dart';
 
 class Planner extends StatefulWidget {
@@ -221,6 +222,7 @@ class _PlannerState extends State<Planner> {
               ),
           ],
         ),
+        const BillSplit(),
         if (!widget.demo)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,

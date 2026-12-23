@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'weights.dart';
+
 import 'book.dart';
 
 // Hand-labelled examples for a prototype. Never fit on income records.
@@ -188,7 +190,8 @@ class SpendingReview {
   final frequency = <String, int>{};
   final expenses = <RecordItem>[];
   final unusual = <RecordItem>[];
-  int? nextWeek;
+  int? nextWeek, modelWeek;
+  final flagged = <RecordItem>[];
   int get week => totals.skip(21).fold(0, (a, b) => a + b);
   int get previous => totals.skip(14).take(7).fold(0, (a, b) => a + b);
   SpendingReview(Book book, String date) {
@@ -197,6 +200,7 @@ class SpendingReview {
     final relevant =
         book.items.where((e) => e.day.compareTo(date) <= 0).toList()
           ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    final seen = <String>{};
     final loggedDays = <String>{};
     for (final e in relevant) {
       if (e.amount >= 0) continue;
@@ -205,12 +209,22 @@ class SpendingReview {
       loggedDays.add(e.day);
       final n = -e.amount;
       totals[27 - age] += n;
+      final fresh = seen.add(e.name.trim().toLowerCase());
       final history = past.putIfAbsent(e.category, () => []);
       if (age < 7) {
         expenses.add(e);
         final k = e.name.trim().toLowerCase();
         byMerchant[k] = (byMerchant[k] ?? 0) + n;
         frequency[k] = (frequency[k] ?? 0) + 1;
+        if (history.length >= 12) {
+          final prior = history.sublist(history.length - 12)..sort();
+          final median = (prior[5] + prior[6]) / 2;
+          final score =
+              chargeWeights[0] +
+              chargeWeights[1] * log(n / median) +
+              (fresh ? chargeWeights[2] : 0);
+          if (score >= 0) flagged.add(e);
+        }
         if (history.length >= 5) {
           final sorted = [...history]..sort();
           final q1 = sorted[sorted.length ~/ 4],
@@ -222,6 +236,12 @@ class SpendingReview {
     }
     // Treat gaps as zero only with enough history to show a baseline.
     if (loggedDays.length >= 14 && totals.take(7).any((v) => v > 0)) {
+      double estimate = weeklyWeights.first * 1000000;
+      for (int i = 0; i < 4; i++) {
+        final sum = totals.skip(7 * i).take(7).fold<int>(0, (a, b) => a + b);
+        estimate += weeklyWeights[i + 1] * sum;
+      }
+      modelWeek = max(0, estimate.round());
       nextWeek = (totals.fold<int>(0, (a, b) => a + b) / 4).round();
     }
   }
