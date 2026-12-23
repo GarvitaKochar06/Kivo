@@ -10,7 +10,7 @@ Future provider adapters should normalize mock, CSV, sandbox and authorized read
 
 Flutter journal → Book → IST Snapshot. Vault seals the full Book, including per-date budgets, before storage through a conditional platform adapter. Sample Day remains in memory. Recorded balance starts at zero and accumulates all manual entries through the selected date.
 
-Journal tools include encrypted export, empty-slot restore, local erase and passphrase rotation. Platform adapters use browser file APIs or Android document intents. Android check-ins use approximate system alarms with an explicit receiver. Kivo keeps the journal encrypted while locked. No background decryption is needed for reminders.
+Journal tools include encrypted export, empty-slot restore, local erase and passphrase rotation. Platform adapters use browser file APIs or Android document intents. Android check-ins use approximate system alarms with an explicit receiver. Spendex keeps the journal encrypted while locked. No background decryption is needed for reminders.
 
 Manual input and sample CSV import share the local classifier. SpendingReview computes date-limited statistics and a four-week forecast baseline. ml/evaluate.dart uses the same functions on synthetic datasets.
 

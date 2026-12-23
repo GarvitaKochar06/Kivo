@@ -117,7 +117,7 @@ class _BankingState extends State<Banking> {
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Kivo Test Bank',
+                              'Spendex Test Bank',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 17,

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kivo/book.dart';
-import 'package:kivo/insights.dart';
-import 'package:kivo/lab.dart';
+import 'package:spendex/book.dart';
+import 'package:spendex/insights.dart';
+import 'package:spendex/lab.dart';
 
 void main() {
   test('forecast uses sufficient history and flags a synthetic outlier', () {

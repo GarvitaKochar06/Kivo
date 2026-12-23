@@ -2,9 +2,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
-        android:label="Kivo" android:allowBackup="false"
+        android:label="Spendex" android:allowBackup="false"
         android:name="${applicationName}"
-        android:icon="@drawable/kivo_mark">
+        android:icon="@drawable/spendex_mark">
         <receiver android:name=".DailyReminder" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

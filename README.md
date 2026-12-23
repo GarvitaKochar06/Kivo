@@ -1,14 +1,16 @@
-# Kivo | Banking preview
+<img src="design/spendex.png" width="84" alt="Spendex logo">
+
+# Spendex | Android preview
 
 A Flutter prototype for tracking a day of expenses in Indian rupees. Run the sample timeline or unlock a separate, locally encrypted journal.
 
-[Android builds](https://github.com/GarvitaKochar06/Kivo/actions/workflows/android.yml) · [Setup](SETUP.md) · [Model evaluation](ml/README.md) · [Privacy](SECURITY.md) · [Roadmap](ROADMAP.md)
+[Android builds](https://github.com/GarvitaKochar06/Spendex/actions/workflows/android.yml) · [Setup](SETUP.md) · [Model evaluation](ml/README.md) · [Privacy](SECURITY.md) · [Roadmap](ROADMAP.md)
 
 ## Try the sample day
 
 Open [the HTML demo](design/demo.html) locally in a browser or run the Flutter build. Follow Morning → Coffee → Blinkit → Evening. Starting from a ₹1,00,000 salary, the three purchases leave ₹97,900. Change the daily limit or add a test purchase. This walkthrough resets on reload.
 
-## Android 1.1
+## Android 1.2
 
 [Phone test checklist and encrypted file transfer](ANDROID_TEST.md). Banking includes the optional 61-day synthetic history. No separate download is required. Use the lock screen to verify or merge encrypted backup files.
 
@@ -16,7 +18,7 @@ Open [the HTML demo](design/demo.html) locally in a browser or run the Flutter b
 
 Open Banking and allow the demo account for this session. Sync one purchase at a time, then disconnect to clear the simulated feed. No real account is linked.
 
-Choose Try a sample statement or select the [CSV fixture](design/sample-statement.csv). Create or unlock a local test journal, review the entries and confirm import. In an empty journal the four entries net INR 97,900. Kivo calculates the total from entries and ignores the Balance column. Check for transfers and manually entered duplicates before confirming. Use synthetic data only.
+Choose Try a sample statement or select the [CSV fixture](design/sample-statement.csv). Create or unlock a local test journal, review the entries and confirm import. In an empty journal the four entries net INR 97,900. Spendex calculates the total from entries and ignores the Balance column. Check for transfers and manually entered duplicates before confirming. Use synthetic data only.
 
 ## Explore planning and ML
 
@@ -24,7 +26,7 @@ Open **Insights → Forecast lab → 7-day spending** for a separate 28-day exam
 
 1. Import [61 days of synthetic transactions](design/forecast-sample.csv) into an empty test journal. Select **30 April 2026**. Expect 93 records across both months and a balance of INR 171,554. All positive CSV credits start as income. Edit the 24 April Amazon credit to Refund for matching against the debit. No balance change is expected.
 2. Expand the weekly review. The large Coffee House charge on 29 April should be flagged. Compare last month's spending, set a monthly savings target and inspect possible recurring payments. Monthly cash flow excludes opening balance. The daily allowance assumes no future bills. Purchases count against daily budgets even after refunds.
-3. Try **Ask Kivo** with "Blinkit pe kitna kharcha?", "Aaj ka kharcha" or "Balance". This is a local keyword filter for the selected month or day. It does not understand arbitrary dates or complex financial advice.
+3. Try **Ask Spendex** with "Blinkit pe kitna kharcha?", "Aaj ka kharcha" or "Balance". This is a local keyword filter for the selected month or day. It does not understand arbitrary dates or complex financial advice.
 4. **Add receipt** on the home page accepts sample or pasted text. Android can read a selected photo using bundled Latin-script ML Kit OCR. Review and correct every field. **Split a bill** calculates exact shares without sending money.
 5. Goals saved inside My journal are part of the encrypted backup. Keep the latest backup and avoid opening newer journals in old builds. Demo goals reset on reload.
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kivo/banking.dart';
-import 'package:kivo/main.dart';
-import 'package:kivo/import_dialog.dart';
-import 'package:kivo/imports.dart';
-import 'package:kivo/statements.dart';
-import 'package:kivo/book.dart';
+import 'package:spendex/banking.dart';
+import 'package:spendex/main.dart';
+import 'package:spendex/import_dialog.dart';
+import 'package:spendex/imports.dart';
+import 'package:spendex/statements.dart';
+import 'package:spendex/book.dart';
 
 void main() {
   test('consent, incremental demo sync, refresh and disconnect', () {
@@ -27,10 +27,10 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    await t.pumpWidget(const Kivo());
+    await t.pumpWidget(const Spendex());
     await t.tap(find.text('Banking'));
     await t.pumpAndSettle();
-    expect(find.text('Kivo Test Bank'), findsOneWidget);
+    expect(find.text('Spendex Test Bank'), findsOneWidget);
     expect(
       t
           .widget<FilledButton>(

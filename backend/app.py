@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt
 
-app = FastAPI(title="Kivo demo ledger")
+app = FastAPI(title="Spendex demo ledger")
 IST = timezone(timedelta(hours=5, minutes=30))
 
 

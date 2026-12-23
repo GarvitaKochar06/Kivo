@@ -1,4 +1,4 @@
-"""Run the compiled Kivo web preview on the same loopback origin each time."""
+"""Run the compiled Spendex web preview on the same loopback origin each time."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from functools import partial
@@ -16,7 +16,7 @@ if __name__ == "__main__":
     except OSError:
         raise SystemExit("Port 3106 unavailable. Check whether the preview is already running.")
     with server:
-        print("Kivo preview at http://127.0.0.1:3106/   Press Ctrl+C to stop.")
+        print("Spendex preview at http://127.0.0.1:3106/   Press Ctrl+C to stop.")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

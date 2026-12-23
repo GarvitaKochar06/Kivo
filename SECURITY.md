@@ -9,7 +9,7 @@ The optional Flutter journal stores a single encrypted JSON document using AES-G
 
 ## Backup and reminders
 
-Restore accepts a version 1 Kivo file up to 5 MiB, authenticates and parses it, validates entries and budgets, then asks for confirmation. Only an empty storage slot accepts a restore. Passphrase changes re-encrypt the active journal. Existing exports remain independent and are not erased by clearing the current journal. Web writes compare the prior ciphertext under a browser lock. Keep a current export in a safe location. The browser needs Web Locks support.
+Restore accepts a version 1 Spendex file up to 5 MiB, authenticates and parses it, validates entries and budgets, then asks for confirmation. Only an empty storage slot accepts a restore. Passphrase changes re-encrypt the active journal. Existing exports remain independent and are not erased by clearing the current journal. Web writes compare the prior ciphertext under a browser lock. Keep a current export in a safe location. The browser needs Web Locks support.
 
 Erasure requires an unlocked journal, the current passphrase and the word ERASE. It removes the local copy only. Scheduled reminders on Android store times separately from the encrypted journal. Reminders are disabled by default. No notification access, SMS or banking permissions are requested.
 

@@ -1,6 +1,6 @@
 {
-  "name": "Kivo",
-  "short_name": "Kivo",
+  "name": "Spendex",
+  "short_name": "Spendex",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f6f3ee",
@@ -10,7 +10,7 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "kivo.svg",
+      "src": "spendex.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

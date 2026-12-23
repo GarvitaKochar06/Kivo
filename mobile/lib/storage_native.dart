@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
 class LocalStore {
-  static const channel = MethodChannel('dev.kivo/journal');
+  static const channel = MethodChannel('dev.spendex/journal');
   Future<String?> getString(String slot) =>
       channel.invokeMethod<String>('load');
   Future<void> replace(String slot, String? before, String? next) =>

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
-import 'package:kivo/main.dart';
-import 'package:kivo/ledger.dart';
+import 'package:spendex/main.dart';
+import 'package:spendex/ledger.dart';
 
 void main() {
   testWidgets('purchase preview and editable shortcut', (t) async {
@@ -9,7 +9,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    await t.pumpWidget(const Kivo());
+    await t.pumpWidget(const Spendex());
     expect(find.text('Spending mix'), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey('preview')), '800');
     await t.pumpAndSettle();
@@ -26,7 +26,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    await t.pumpWidget(const Kivo());
+    await t.pumpWidget(const Spendex());
     expect(find.byType(NavigationBar), findsNothing);
     expect(
       t.getTopLeft(find.text('Latest activity')).dx,
@@ -54,7 +54,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    await t.pumpWidget(const Kivo());
+    await t.pumpWidget(const Spendex());
     expect(find.text('₹99,100'), findsOneWidget);
     await t.tap(find.text('Evening'));
     await t.pumpAndSettle();
@@ -68,7 +68,7 @@ void main() {
     expect(find.textContaining('₹'), findsNothing);
   });
   testWidgets('manual expense', (t) async {
-    await t.pumpWidget(const Kivo());
+    await t.pumpWidget(const Spendex());
     await t.tap(find.text('Expense'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextFormField).first, 'Metro');

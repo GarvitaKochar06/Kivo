@@ -151,7 +151,7 @@ class _PlannerState extends State<Planner> {
     final tools = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Ask Kivo', style: Theme.of(context).textTheme.titleLarge),
+        Text('Ask Spendex', style: Theme.of(context).textTheme.titleLarge),
         const Text('Search this month in English, Hindi or Hinglish.'),
         const SizedBox(height: 12),
         TextField(

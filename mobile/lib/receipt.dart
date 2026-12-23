@@ -102,7 +102,7 @@ Future<ReceiptDraft?> readReceipt(BuildContext context) async {
     text = 'Coffee House\nSubtotal 230\nTax 20\nGrand total ₹250.00';
   if (choice == 'photo') {
     try {
-      final result = await const MethodChannel('dev.kivo/journal')
+      final result = await const MethodChannel('dev.spendex/journal')
           .invokeMethod<String>('receipt');
       if (result == null) return null;
       text = result;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-const reminderChannel = MethodChannel('dev.kivo/journal');
+const reminderChannel = MethodChannel('dev.spendex/journal');
 
 Future<void> reminderSettings(BuildContext context) async {
   final existing = await reminderChannel.invokeListMethod<int>('times') ?? [];
@@ -18,7 +18,7 @@ Future<void> reminderSettings(BuildContext context) async {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'A private prompt to open Kivo. Amounts and merchants stay inside your journal. Android may delay reminders. Times are in IST.',
+                'A private prompt to open Spendex. Amounts and merchants stay inside your journal. Android may delay reminders. Times are in IST.',
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

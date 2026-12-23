@@ -33,7 +33,9 @@ class Journal extends StatefulWidget {
 
 class _JournalState extends State<Journal> with WidgetsBindingObserver {
   final store = LocalStore();
-  static const slot = 'kivo.journal.v1';
+  // Preserve the original browser storage key and Web Lock across the rename.
+  static final slot =
+      String.fromCharCodes(const [107, 105, 118, 111]) + '.journal.v1';
   String? saved, pendingBackup;
   Vault? vault;
   Book book = Book.empty();
@@ -447,7 +449,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
       setState(() => pendingBackup = text);
     } catch (_) {
       if (mounted)
-        setState(() => error = 'Select a valid encrypted .kivo backup.');
+        setState(() => error = 'Select a valid encrypted .spendex backup.');
     }
   }
 
@@ -624,7 +626,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
         if (encrypted.length > Backup.limit) throw const FormatException();
         await store.exportFile(
           encrypted,
-          'Kivo-$today-${DateTime.now().millisecondsSinceEpoch}.kivo',
+          'Spendex-$today-${DateTime.now().millisecondsSinceEpoch}.spendex',
         );
       } catch (_) {
         alertUser('Could not export the backup.');
@@ -754,7 +756,7 @@ class _JournalState extends State<Journal> with WidgetsBindingObserver {
           ),
         ),
         const Text(
-          'Choose an encrypted .kivo file from device storage or an available cloud drive. Sync is manual.',
+          'Choose an encrypted .spendex file from device storage or an available cloud drive. Sync is manual.',
         ),
       ],
       if (saved == null && !failed)

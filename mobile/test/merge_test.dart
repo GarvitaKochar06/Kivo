@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kivo/book.dart';
-import 'package:kivo/merge.dart';
-import 'package:kivo/imports.dart';
-import 'package:kivo/insights.dart';
+import 'package:spendex/book.dart';
+import 'package:spendex/merge.dart';
+import 'package:spendex/imports.dart';
+import 'package:spendex/insights.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

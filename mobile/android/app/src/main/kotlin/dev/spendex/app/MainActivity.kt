@@ -1,4 +1,4 @@
-package dev.kivo.kivo
+package dev.spendex.app
 
 import android.app.Activity
 import com.google.mlkit.vision.common.InputImage
@@ -37,7 +37,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val prefs = getSharedPreferences("journal", MODE_PRIVATE)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.kivo/journal")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dev.spendex/journal")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "times" -> result.success(DailyReminder.load(this))

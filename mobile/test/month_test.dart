@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:kivo/receipt.dart';
+import 'package:spendex/receipt.dart';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kivo/month.dart';
-import 'package:kivo/book.dart';
-import 'package:kivo/backup.dart';
-import 'package:kivo/planner.dart';
+import 'package:spendex/month.dart';
+import 'package:spendex/book.dart';
+import 'package:spendex/backup.dart';
+import 'package:spendex/planner.dart';
 import 'package:flutter/material.dart';
 
 RecordItem item(String day, String name, int n, String type) => RecordItem(

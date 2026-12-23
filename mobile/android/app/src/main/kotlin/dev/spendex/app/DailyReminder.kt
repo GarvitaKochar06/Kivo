@@ -1,4 +1,4 @@
-package dev.kivo.kivo
+package dev.spendex.app
 
 import android.app.AlarmManager
 import android.app.Notification
@@ -70,7 +70,7 @@ class DailyReminder : BroadcastReceiver() {
         }
         val open = PendingIntent.getActivity(context, 712, Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE)
-        val notice = builder.setSmallIcon(dev.kivo.kivo.R.drawable.ic_reminder)
+        val notice = builder.setSmallIcon(dev.spendex.app.R.drawable.ic_reminder)
             .setContentTitle(if (i == 0) "Morning briefing" else "Evening recap")
             .setContentText(if (i == 0) "Open your journal to check your daily budget." else "Open your journal to review today's entries.")
             .setVisibility(Notification.VISIBILITY_PRIVATE)

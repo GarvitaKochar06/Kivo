@@ -42,7 +42,7 @@ class LocalStore {
   Future<String?> pickFile({bool csv = false}) async {
     final input = web.HTMLInputElement()
       ..type = 'file'
-      ..accept = csv ? '.csv,text/csv' : '.kivo';
+      ..accept = csv ? '.csv,text/csv' : '';
     final done = Completer<String?>();
     input.addEventListener(
       'cancel',

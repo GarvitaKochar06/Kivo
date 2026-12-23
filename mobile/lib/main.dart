@@ -61,31 +61,39 @@ class Crest extends CustomPainter {
   const Crest();
   @override
   void paint(Canvas c, Size size) {
-    final paint = Paint()..color = const Color(0xffefce92);
+    c.scale(size.width / 100);
     c.drawRRect(
-      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)),
-      Paint()..color = ink,
-    );
-    c.scale(size.width / 36);
-    c.drawPath(
-      Path()
-        ..moveTo(9, 9)
-        ..lineTo(14, 9)
-        ..lineTo(14, 27)
-        ..lineTo(9, 27)
-        ..close(),
-      paint,
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 100, 100),
+        const Radius.circular(24),
+      ),
+      Paint()..color = const Color(0xff431c31),
     );
     c.drawPath(
       Path()
-        ..moveTo(15, 18)
-        ..lineTo(22, 9)
-        ..lineTo(28, 9)
-        ..lineTo(21, 18)
-        ..lineTo(28, 27)
-        ..lineTo(22, 27)
+        ..moveTo(77, 21)
+        ..lineTo(45, 21)
+        ..cubicTo(20, 21, 15, 50, 40, 55)
+        ..lineTo(54, 58)
+        ..lineTo(64, 48)
+        ..lineTo(43, 43)
+        ..cubicTo(36, 41, 38, 33, 46, 33)
+        ..lineTo(65, 33)
         ..close(),
-      paint,
+      Paint()..color = const Color(0xffffe5ad),
+    );
+    c.drawPath(
+      Path()
+        ..moveTo(23, 79)
+        ..lineTo(55, 79)
+        ..cubicTo(80, 79, 85, 50, 60, 45)
+        ..lineTo(46, 42)
+        ..lineTo(36, 52)
+        ..lineTo(57, 57)
+        ..cubicTo(64, 59, 62, 67, 54, 67)
+        ..lineTo(35, 67)
+        ..close(),
+      Paint()..color = const Color(0xffe3a85f),
     );
   }
 
@@ -93,14 +101,14 @@ class Crest extends CustomPainter {
   bool shouldRepaint(Crest old) => false;
 }
 
-void main() => runApp(const Kivo());
+void main() => runApp(const Spendex());
 
-class Kivo extends StatelessWidget {
-  const Kivo({super.key});
+class Spendex extends StatelessWidget {
+  const Spendex({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Kivo • Sample day',
+    title: 'Spendex • Sample day',
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: jade).copyWith(
         primary: jade,
@@ -945,10 +953,10 @@ class _HomeState extends State<Home> {
                         painter: Crest(),
                       ),
                       const SizedBox(width: 9),
-                      const Text(
-                        'Kivo',
+                      Text(
+                        'Spendex',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: wide ? 26 : 21,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -1,
                         ),

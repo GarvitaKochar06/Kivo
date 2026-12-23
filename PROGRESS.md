@@ -16,7 +16,7 @@ The Flutter JS build passed. A separate test origin verified creation, a ₹125.
 
 ## Repository
 
-The public source repository is https://github.com/GarvitaKochar06/Kivo. Browser journal entries and passphrases are outside git. No hosted app or published APK is included.
+The public source repository is https://github.com/GarvitaKochar06/Spendex. Browser journal entries and passphrases are outside git. No hosted app or published APK is included.
 
 ## Recovery and analysis
 
@@ -28,7 +28,7 @@ GitHub Actions ran widget tests successfully on Linux after local Windows contro
 
 ## Android preview verified
 
-GitHub Actions run 51119259641 passed the demo API, Dart, widget and Android compilation steps for b02db91. The Kivo-debug artifact matched its GitHub SHA-256 digest. ZIP integrity and the APK manifest, Flutter asset manifest and classes.dex were checked. Extracted APK SHA-256 is e488a91a109b7c1c4f982c666bfd1631007f31006f711c81ce239229b5ce93a5. Physical Android testing is still pending. See NEXT_STEPS.md.
+GitHub Actions run 51119259641 passed the demo API, Dart, widget and Android compilation steps for b02db91. The Spendex-debug artifact matched its GitHub SHA-256 digest. ZIP integrity and the APK manifest, Flutter asset manifest and classes.dex were checked. Extracted APK SHA-256 is e488a91a109b7c1c4f982c666bfd1631007f31006f711c81ce239229b5ce93a5. Physical Android testing is still pending. See NEXT_STEPS.md.
 
 ## Banking preview
 
